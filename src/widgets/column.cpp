@@ -1,3 +1,4 @@
+#include <acul/utility.hpp>
 #include <auik/auik.hpp>
 #include <acul/assert.hpp>
 #include <auik/detail/rect.hpp>
@@ -13,7 +14,7 @@ namespace auik
         : Widget(id, flags, EventFlagBits::none, {{0.0f, 0.0f}, inline_size}, AUIK_TAG_COLUMN),
           _style({Theme::STYLE_ID_INVALID, AUIK_STYLE_TAG_COLUMN})
     {
-        set_columns(std::move(columns));
+        set_columns(acul::move(columns));
     }
 
     Column::~Column()
@@ -48,7 +49,7 @@ namespace auik
         _model_binding = binding;
         if (!_model_binding) return;
 
-        _model_binding->presenter.field_ids = std::move(field_ids);
+        _model_binding->presenter.field_ids = acul::move(field_ids);
         if (_model_binding->presenter.field_ids.empty()) _model_binding->presenter.field_ids.push_back(1u);
         if (!_model_binding->presenter.present_record)
         {
@@ -65,7 +66,7 @@ namespace auik
     void Column::set_columns(ColumnItems columns)
     {
         clear_columns();
-        for (auto &column : columns) add_slot(std::move(column));
+        for (auto &column : columns) add_slot(acul::move(column));
     }
 
     void Column::rebuild_from_model_binding()
@@ -96,14 +97,14 @@ namespace auik
                     for (auto *widget : widgets)
                         if (widget) children.push_back(widget);
                 }
-                add_column(std::move(children));
+                add_column(acul::move(children));
                 ++record_index;
             }
         }
         mark_changed();
     }
 
-    void Column::add_column(ColumnChildren children) { add_slot(std::move(children)); }
+    void Column::add_column(ColumnChildren children) { add_slot(acul::move(children)); }
 
     void Column::add_child(size_t column_index, Widget *child, ChildLayoutFlags layout)
     {
@@ -493,7 +494,7 @@ namespace auik
                         child_i < layouts.size() ? layouts[child_i] : default_child_layout_flags();
                     items.push_back({child, layout});
                 }
-                if (!items.empty()) out.push_back(std::move(items));
+                if (!items.empty()) out.push_back(acul::move(items));
             }
             return out;
         }

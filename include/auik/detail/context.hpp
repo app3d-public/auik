@@ -1,5 +1,8 @@
 #pragma once
 
+#include <acul/memory/shared_ptr.hpp>
+#include <acul/type_traits.hpp>
+#include <acul/utility.hpp>
 #include <acul/disposal_queue.hpp>
 #include <acul/assert.hpp>
 #include <acul/enum.hpp>
@@ -62,7 +65,7 @@ namespace auik
             fast_update = 0x1000,
             styles = 0x2000
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
 
     using DirtyFlags = acul::flags<DirtyFlagBits>;
@@ -399,7 +402,7 @@ namespace auik
         {
             ACUL_ASSERT(state && "Widget state is null");
             state->widget_id = widget_id;
-            get_context().global_cache[widget_id] = std::move(state);
+            get_context().global_cache[widget_id] = acul::move(state);
         }
     } // namespace detail
 

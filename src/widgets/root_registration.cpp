@@ -1,8 +1,12 @@
-#include <algorithm>
-#include <cstdio>
+#include <acul/algorithm.hpp>
+#include <acul/io/stdio.hpp>
+#include <acul/memory/shared_ptr.hpp>
+#include <acul/utility.hpp>
 #include <auik/auik.hpp>
-#include <auik/detail/root_registration.hpp>
 #include <auik/detail/depth.hpp>
+#include <auik/detail/root_registration.hpp>
+#include <cstdio>
+
 
 namespace auik
 {
@@ -11,7 +15,11 @@ namespace auik
         constexpr u32 runtime_tag = 0xA1760101u;
         struct RuntimeState
         {
-            struct Child { Widget *widget; acul::shared_ptr<bool> live; };
+            struct Child
+            {
+                Widget *widget;
+                acul::shared_ptr<bool> live;
+            };
             Widget *widget = nullptr;
             RuntimeState *root = nullptr;
             Widget *owner = nullptr;
@@ -26,10 +34,7 @@ namespace auik
             bool children_dirty = false;
         };
 
-        RuntimeState *state(const Widget *widget)
-        {
-            return widget->get_user_data<RuntimeState>(runtime_tag);
-        }
+        RuntimeState *state(const Widget *widget) { return widget->get_user_data<RuntimeState>(runtime_tag); }
 
         void compact_children(RuntimeState &root)
         {
@@ -130,10 +135,11 @@ namespace auik
             // Ancestors only need to dismiss descendants, not their own depth UD.
             if (!bind.on_detach_fn) bind.on_detach_fn = detail::dismiss_owned_windows;
             if (!bind.on_destroy_fn) bind.on_destroy_fn = detail::dismiss_owned_windows;
-            if (!bind.on_visibility_fn) bind.on_visibility_fn = [](Widget *owner) {
-                if (!owner->is_visible()) detail::dismiss_owned_windows(owner);
-                return false;
-            };
+            if (!bind.on_visibility_fn)
+                bind.on_visibility_fn = [](Widget *owner) {
+                    if (!owner->is_visible()) detail::dismiss_owned_windows(owner);
+                    return false;
+                };
         }
 
         RuntimeState *resolve_root(Widget *owner)
@@ -141,7 +147,7 @@ namespace auik
             acul::vector<Widget *> visited;
             while (owner)
             {
-                if (std::find(visited.begin(), visited.end(), owner) != visited.end()) return nullptr;
+                if (acul::find(visited.begin(), visited.end(), owner) != visited.end()) return nullptr;
                 visited.push_back(owner);
                 // Cleanup still needs the root while it is being removed from the draw tree.
                 if (auto *entry = state(owner); entry && entry->configured && entry->root) return entry->root;
@@ -165,7 +171,7 @@ namespace auik
             entry.pending_attach = owner != nullptr;
             if (widget->is_attached()) attached(widget);
         }
-    }
+    } // namespace
 
     bool is_overlay_window(const Widget *widget)
     {
@@ -187,7 +193,7 @@ namespace auik
     {
         if (!widget || !owner || widget == owner || widget->parent() || !widget->viewport())
         {
-            std::fputs("AUIK: rejected invalid overlay window registration\n", stderr);
+            acul::fputs("AUIK: rejected invalid overlay window registration\n", stderr);
             return;
         }
         if (is_overlay_window(widget))
@@ -198,25 +204,26 @@ namespace auik
         auto *root = resolve_root(owner);
         auto &ctx = detail::get_context();
         if (!root || !root->registered ||
-            std::find(ctx.widget_tree.begin(), ctx.widget_tree.end(), root->widget) == ctx.widget_tree.end() ||
-            std::find(ctx.widget_tree.begin(), ctx.widget_tree.end(), widget) != ctx.widget_tree.end())
+            acul::find(ctx.widget_tree.begin(), ctx.widget_tree.end(), root->widget) == ctx.widget_tree.end() ||
+            acul::find(ctx.widget_tree.begin(), ctx.widget_tree.end(), widget) != ctx.widget_tree.end())
         {
-            std::fputs("AUIK: overlay owner has no registered root or contains a cycle\n", stderr);
+            acul::fputs("AUIK: overlay owner has no registered root or contains a cycle\n", stderr);
             return;
         }
         acul::vector<Widget *> visited;
         for (auto *ancestor = owner; ancestor && ancestor != root->widget;)
         {
-            if (ancestor == widget || std::find(visited.begin(), visited.end(), ancestor) != visited.end())
+            if (ancestor == widget || acul::find(visited.begin(), visited.end(), ancestor) != visited.end())
             {
-                std::fputs("AUIK: rejected cyclic overlay owner chain\n", stderr);
+                acul::fputs("AUIK: rejected cyclic overlay owner chain\n", stderr);
                 return;
             }
             visited.push_back(ancestor);
             bind_owner_lifecycle(ancestor);
             const auto *entry = state(ancestor);
-            ancestor = entry && entry->registered && entry->owner ? entry->owner :
-                       ancestor->parent() ? ancestor->parent() : ancestor->focus_parent();
+            ancestor = entry && entry->registered && entry->owner ? entry->owner
+                       : ancestor->parent()                       ? ancestor->parent()
+                                                                  : ancestor->focus_parent();
         }
         prepare_overlay_window(widget);
         widget->reset_draw_records();
@@ -262,7 +269,6 @@ namespace auik
     void detail::unregister_root_widget(Widget *widget)
     {
         if (auto *entry = state(widget)) unlink_registration(*entry);
-
     }
 
     void raise_global_depth(Widget *widget)
@@ -303,17 +309,22 @@ namespace auik
             acul::vector<Widget *> visited;
             for (auto *parent = state(widget)->owner; parent;)
             {
-                if (parent == owner) { owned = true; break; }
-                if (std::find(visited.begin(), visited.end(), parent) != visited.end())
+                if (parent == owner)
                 {
-                    std::fputs("AUIK: dismissing overlay with a cyclic owner chain\n", stderr);
+                    owned = true;
+                    break;
+                }
+                if (acul::find(visited.begin(), visited.end(), parent) != visited.end())
+                {
+                    acul::fputs("AUIK: dismissing overlay with a cyclic owner chain\n", stderr);
                     owned = true;
                     break;
                 }
                 visited.push_back(parent);
                 const auto *entry = state(parent);
-                parent = entry && entry->registered && entry->owner ? entry->owner :
-                         parent->parent() ? parent->parent() : parent->focus_parent();
+                parent = entry && entry->registered && entry->owner ? entry->owner
+                         : parent->parent()                         ? parent->parent()
+                                                                    : parent->focus_parent();
             }
             if (owned) remove_overlay_window(widget);
         }
@@ -327,8 +338,8 @@ namespace auik
         if (!bind.pending_update_live || !*bind.pending_update_live)
             bind.pending_update_live = acul::make_shared<bool>(true);
         auto live = bind.pending_update_live;
-        get_context().disposal_queue.emplace([live, update = std::move(update)]() mutable {
+        get_context().disposal_queue.emplace([live, update = acul::move(update)]() mutable {
             if (*live) update();
         });
     }
-}
+} // namespace auik

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/utility.hpp>
 #include "selectable.hpp"
 
 namespace auik::detail
@@ -28,7 +29,7 @@ namespace auik::detail
         bool has_group_layer() const;
         u32 element_id() const { return get_rect().id.element_id; }
         void set_element_id(u32 element_id) { get_rect().id.element_id = element_id; }
-        void on_present(acul::unique_function<void(MenuItem &)> callback) { _on_present = std::move(callback); }
+        void on_present(acul::unique_function<void(MenuItem &)> callback) { _on_present = acul::move(callback); }
         void prepare_presentation() { if (_on_present) _on_present(*this); }
         MenuBase *owner() const { return _owner; }
         StyleUpdateFlags update_style() override { return StyleUpdateFlagBits::none; }
@@ -60,7 +61,7 @@ namespace auik::detail
         AUIK_EXPORT void add_items(u32 count);
         AUIK_EXPORT void add_items(const acul::vector<acul::string> &items);
         AUIK_EXPORT void add_items(const acul::vector<StringView> &items);
-        AUIK_EXPORT void add_items(std::initializer_list<const char *> items);
+        AUIK_EXPORT void add_items(acul::initializer_list<const char *> items);
         MenuItem *operator[](size_t index) const { return _items[index]; }
         size_t size() const { return _items.size(); }
         bool empty() const { return _items.empty(); }

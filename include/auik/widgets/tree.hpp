@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/utility.hpp>
 #include "../animation.hpp"
 #include "../post_effects.hpp"
 #include "detail/table_base.hpp"
@@ -37,7 +38,7 @@ namespace auik
 
         AUIK_EXPORT void clear();
         AUIK_EXPORT void set_model_binding(ModelBinding *binding);
-        void on_background_click(BackgroundClickCallback callback) { _on_background_click = std::move(callback); }
+        void on_background_click(BackgroundClickCallback callback) { _on_background_click = acul::move(callback); }
         AUIK_EXPORT size_t node_from_widget(const Widget *widget) const;
         AUIK_EXPORT size_t node_from_element(ElementID element) const;
         size_t add_node(DrawBlock *label, size_t parent = invalid_node) { return add_node(label, Row{}, parent); }
@@ -233,20 +234,20 @@ namespace auik
 
         size_t add_node(DrawBlock *label, Row cells = {}, size_t parent = invalid_node)
         {
-            return Tree::add_node(label, std::move(cells), parent);
+            return Tree::add_node(label, acul::move(cells), parent);
         }
         const Row &node_cells(size_t node) const { return Tree::node_cells_impl(node); }
         void set_model_binding(ModelBinding *binding, acul::vector<ModelFieldID> field_ids,
                                ModelFieldID parent_field_id = AUIK_TREE_PARENT_FIELD)
         {
-            Tree::set_model_binding(binding, std::move(field_ids), parent_field_id);
+            Tree::set_model_binding(binding, acul::move(field_ids), parent_field_id);
         }
 
         void set_default_column_settings(TableColumnSettings settings) { Tree::set_default_column_settings(settings); }
         const TableColumnSettings &default_column_settings() const { return Tree::default_column_settings(); }
         void set_column_settings(acul::vector<TableColumnSettings> settings)
         {
-            Tree::set_column_settings(std::move(settings));
+            Tree::set_column_settings(acul::move(settings));
         }
         void set_column_settings(size_t column, TableColumnSettings settings)
         {
@@ -261,7 +262,7 @@ namespace auik
         const acul::vector<amal::vec2> &size_overrides() const { return Tree::size_overrides(); }
         void set_size_overrides(acul::vector<amal::vec2> values, bool column_overrides)
         {
-            Tree::set_size_overrides(std::move(values), column_overrides);
+            Tree::set_size_overrides(acul::move(values), column_overrides);
         }
 
         virtual u32 signature() const noexcept override { return AUIK_TAG_TABLE_TREE; }
@@ -291,9 +292,9 @@ namespace auik
         acul::vector<ModelTreeNode<T>> children;
 
         ModelTreeNode() = default;
-        explicit ModelTreeNode(T node_label) : label(std::move(node_label)) {}
+        explicit ModelTreeNode(T node_label) : label(acul::move(node_label)) {}
         ModelTreeNode(T node_label, acul::vector<ModelTreeNode<T>> node_children)
-            : label(std::move(node_label)), children(std::move(node_children))
+            : label(acul::move(node_label)), children(acul::move(node_children))
         {
         }
     };
@@ -315,14 +316,14 @@ namespace auik
             auto *parent_field = make_model_field<ModelRecordID>(parent_field_id, parent_id);
             add_model_field(record, label_field);
             add_model_field(record, parent_field);
-            auto &stored = model.add_record(std::move(record));
+            auto &stored = model.add_record(acul::move(record));
             const ModelRecordID record_id = stored.id;
             for (const auto &child : node.children) self(self, child, record_id);
         };
 
         for (const auto &node : nodes) append_node(append_node, node, AUIK_MODEL_RECORD_ID_INVALID);
 
-        if (!register_model(db, model_id, std::move(model), destroy_model_fields))
+        if (!register_model(db, model_id, acul::move(model), destroy_model_fields))
         {
             destroy_model_fields(&model);
             return nullptr;

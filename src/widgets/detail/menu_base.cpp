@@ -1,3 +1,4 @@
+#include <acul/utility.hpp>
 #include <auik/widgets/detail/menu_base.hpp>
 
 namespace auik::detail
@@ -10,7 +11,7 @@ namespace auik::detail
         return out;
     }
 
-    static acul::vector<StringView> make_string_views(std::initializer_list<const char *> items)
+    static acul::vector<StringView> make_string_views(acul::initializer_list<const char *> items)
     {
         acul::vector<StringView> out;
         out.reserve(items.size());
@@ -39,7 +40,7 @@ namespace auik::detail
 
     MenuItem &MenuItem::set_shortcut(acul::string shortcut)
     {
-        _shortcut = std::move(shortcut);
+        _shortcut = acul::move(shortcut);
         _shortcut_translated = false;
         return *this;
     }
@@ -87,7 +88,7 @@ namespace auik::detail
         for (auto text : items) add_item(text);
     }
 
-    void MenuGroup::add_items(std::initializer_list<const char *> items) { add_items(make_string_views(items)); }
+    void MenuGroup::add_items(acul::initializer_list<const char *> items) { add_items(make_string_views(items)); }
 
     MenuGroupLayer::~MenuGroupLayer() { clear(); }
 

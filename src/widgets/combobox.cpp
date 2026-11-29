@@ -1,3 +1,4 @@
+#include <acul/utility.hpp>
 #include <auik/auik.hpp>
 #include <acul/assert.hpp>
 #include <auik/detail/depth.hpp>
@@ -227,7 +228,7 @@ namespace auik
                 acul::string text{};
                 bool selected = false;
                 read_model_binding_value(*_model_binding, record_id, AUIK_COMBO_BOX_TEXT_FIELD, text);
-                items.push_back(std::move(text));
+                items.push_back(acul::move(text));
 
                 if (!has_selected &&
                     read_model_binding_value(*_model_binding, record_id, AUIK_COMBO_BOX_SELECTED_FIELD, selected) &&
@@ -1493,7 +1494,7 @@ namespace auik
             for (u32 i = 0u; i < item_count; ++i)
             {
                 auto item = detail::read_localized_string(stream);
-                item_storage[i] = std::move(item.text);
+                item_storage[i] = acul::move(item.text);
                 item_translated[i] = item.translated;
             }
             u32 selected_index = 0u;
@@ -1541,7 +1542,7 @@ namespace auik
             for (u32 i = 0u; i < item_count; ++i)
             {
                 auto item = detail::read_localized_string(stream);
-                item_storage[i] = std::move(item.text);
+                item_storage[i] = acul::move(item.text);
                 item_translated[i] = item.translated;
             }
             auto placeholder = detail::read_localized_string(stream);

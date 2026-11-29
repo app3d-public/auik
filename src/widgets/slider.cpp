@@ -1,3 +1,4 @@
+#include <acul/utility.hpp>
 #include <auik/auik.hpp>
 #include <acul/assert.hpp>
 #include <auik/detail/depth.hpp>
@@ -299,7 +300,7 @@ namespace auik
         _fill_style.tag_id = AUIK_STYLE_TAG_SLIDER;
         _grab_style.tag_id = AUIK_STYLE_TAG_SLIDER_GRAB;
         _grab_hit_rect = detail::make_rect_data(id, _grab_style.tag_id);
-        if (_max_value < _min_value) std::swap(_min_value, _max_value);
+        if (_max_value < _min_value) acul::swap(_min_value, _max_value);
         set_value(value);
     }
 
@@ -361,7 +362,7 @@ namespace auik
         if (!amal::isfinite(_range_start_value) || !amal::isfinite(_value)) return false;
         out_start = amal::clamp(_range_start_value, _min_value, _max_value);
         out_end = amal::clamp(_value, _min_value, _max_value);
-        if (out_end < out_start) std::swap(out_start, out_end);
+        if (out_end < out_start) acul::swap(out_start, out_end);
         return true;
     }
 
@@ -707,7 +708,7 @@ namespace auik
         _track_style.tag_id = AUIK_STYLE_TAG_GRADIENT_SLIDER;
         _grab_style.tag_id = AUIK_STYLE_TAG_GRADIENT_SLIDER_GRAB;
         _grab_hit_rect = detail::make_rect_data(id, _grab_style.tag_id);
-        if (_max_value < _min_value) std::swap(_min_value, _max_value);
+        if (_max_value < _min_value) acul::swap(_min_value, _max_value);
         set_value(value);
     }
 
@@ -1102,7 +1103,7 @@ namespace auik
         _checker->set_parent(this);
         _colors.resize(2u);
         rebuild_gradient_colors();
-        if (_max_value < _min_value) std::swap(_min_value, _max_value);
+        if (_max_value < _min_value) acul::swap(_min_value, _max_value);
         set_value(value);
     }
 
@@ -1636,7 +1637,7 @@ namespace auik
                                                 static_cast<u32>(ActiveGrab::from));
         _to_hit_rect =
             detail::make_rect_data(id, _to_grab_style.tag_id, {}, 0xFFFFu, 0.0f, 0u, static_cast<u32>(ActiveGrab::to));
-        if (_max_value < _min_value) std::swap(_min_value, _max_value);
+        if (_max_value < _min_value) acul::swap(_min_value, _max_value);
         set_values(from_value, to_value);
     }
 
@@ -1854,7 +1855,7 @@ namespace auik
     {
         f32 from_clamped = clamped_value(from_value);
         f32 to_clamped = clamped_value(to_value);
-        if (from_clamped > to_clamped) std::swap(from_clamped, to_clamped);
+        if (from_clamped > to_clamped) acul::swap(from_clamped, to_clamped);
         const bool changed = (_from_value != from_clamped) || (_to_value != to_clamped);
         _from_value = from_clamped;
         _to_value = to_clamped;

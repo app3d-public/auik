@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/type_traits.hpp>
 #include <acul/enum.hpp>
 #include <assert.h>
 #include <acul/pair.hpp>
@@ -48,7 +49,7 @@ namespace auik::detail
             key_input = 0x4,
             char_input = 0x8
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
     using FrameChanges = acul::flags<FrameChangesBits>;
 

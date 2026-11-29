@@ -1,5 +1,7 @@
 #pragma once
 
+#include <acul/algorithm.hpp>
+#include <acul/utility.hpp>
 #include <acul/functional/unique_function.hpp>
 #include <acul/assert.hpp>
 #include <acul/hash/hashmap.hpp>
@@ -9,7 +11,6 @@
 #include <acul/scalars.hpp>
 #include <acul/string/string.hpp>
 #include <acul/vector.hpp>
-#include <algorithm>
 #include <amal/geometric.hpp>
 #include <auik/symbol_export.h>
 
@@ -156,12 +157,12 @@ namespace auik
 
         ModelValueField() = default;
         explicit ModelValueField(ModelFieldID field_id) { id = field_id; }
-        ModelValueField(ModelFieldID field_id, T field_value) : value(std::move(field_value)) { id = field_id; }
+        ModelValueField(ModelFieldID field_id, T field_value) : value(acul::move(field_value)) { id = field_id; }
 
         template <class U>
         void set_value(U &&next)
         {
-            value = T(std::forward<U>(next));
+            value = T(acul::forward<U>(next));
             dispatch_model_field(*this);
         }
 
@@ -174,7 +175,7 @@ namespace auik
     template <class T, class... Args>
     inline ModelValueField<T> *make_model_field(ModelFieldID field_id, Args &&...args)
     {
-        return acul::alloc<ModelValueField<T>>(field_id, T(std::forward<Args>(args)...));
+        return acul::alloc<ModelValueField<T>>(field_id, T(acul::forward<Args>(args)...));
     }
 
     struct ModelRecord
@@ -331,7 +332,7 @@ namespace auik
         inline ModelRecord &add_record(ModelRecord record)
         {
             record.id = make_record_id(record);
-            records.push_back(std::move(record));
+            records.push_back(acul::move(record));
             if (records.back().id != AUIK_MODEL_RECORD_ID_INVALID)
             {
                 record_indices.emplace(records.back().id, static_cast<u32>(records.size() - 1u));
@@ -344,7 +345,7 @@ namespace auik
             ModelRecord record{};
             record.id = record_id;
             record.data = data;
-            return add_record(std::move(record));
+            return add_record(acul::move(record));
         }
 
         iterator begin() { return records.begin(); }
@@ -568,31 +569,31 @@ namespace auik
         template <class T, class Predicate, class Access = ModelValueQueryAccess<T>>
         inline auto where(ModelFieldID field_id, Predicate predicate)
         {
-            return ModelFieldQuery<T, Predicate, Access>{field_id, std::move(predicate)};
+            return ModelFieldQuery<T, Predicate, Access>{field_id, acul::move(predicate)};
         }
 
         template <class T, class Predicate>
         inline auto where_ref(ModelFieldID field_id, Predicate predicate)
         {
-            return where<T, Predicate, ModelRefQueryAccess<T>>(field_id, std::move(predicate));
+            return where<T, Predicate, ModelRefQueryAccess<T>>(field_id, acul::move(predicate));
         }
 
         template <class Predicate>
         inline auto where_record_id(Predicate predicate)
         {
-            return ModelRecordIDQuery<Predicate>{std::move(predicate)};
+            return ModelRecordIDQuery<Predicate>{acul::move(predicate)};
         }
 
         template <class T>
         inline auto equal(ModelFieldID field_id, T value)
         {
-            return where<T>(field_id, ModelQueryEqual<T>{std::move(value)});
+            return where<T>(field_id, ModelQueryEqual<T>{acul::move(value)});
         }
 
         template <class T>
         inline auto not_equal(ModelFieldID field_id, T value)
         {
-            return where<T>(field_id, ModelQueryNotEqual<T>{std::move(value)});
+            return where<T>(field_id, ModelQueryNotEqual<T>{acul::move(value)});
         }
 
         inline auto record_id_equal(ModelRecordID record_id)
@@ -627,7 +628,7 @@ namespace auik
         {
             ModelQueryIn<T> predicate;
             for (const auto &value : values) predicate.values.emplace(value);
-            return where<T>(field_id, std::move(predicate));
+            return where<T>(field_id, acul::move(predicate));
         }
 
         template <class Query>
@@ -639,8 +640,8 @@ namespace auik
         template <class First, class Second, class... Rest>
         inline auto all(First first, Second second, Rest... rest)
         {
-            auto right = all(std::move(second), std::move(rest)...);
-            return ModelQueryAll<First, decltype(right)>{std::move(first), std::move(right)};
+            auto right = all(acul::move(second), acul::move(rest)...);
+            return ModelQueryAll<First, decltype(right)>{acul::move(first), acul::move(right)};
         }
 
         template <class Query>
@@ -652,8 +653,8 @@ namespace auik
         template <class First, class Second, class... Rest>
         inline auto any(First first, Second second, Rest... rest)
         {
-            auto right = any(std::move(second), std::move(rest)...);
-            return ModelQueryAny<First, decltype(right)>{std::move(first), std::move(right)};
+            auto right = any(acul::move(second), acul::move(rest)...);
+            return ModelQueryAny<First, decltype(right)>{acul::move(first), acul::move(right)};
         }
 
         template <class Query>
@@ -673,7 +674,7 @@ namespace auik
         inline acul::vector<ModelRecordID> select_model_records(const Model &model, Query query)
         {
             acul::vector<ModelRecordID> result;
-            select_model_records(model, std::move(query), result);
+            select_model_records(model, acul::move(query), result);
             return result;
         }
 
@@ -701,7 +702,7 @@ namespace auik
         template <class T, class ParentSelector, class Access = ModelValueQueryAccess<T>>
         inline auto relation(ModelFieldID field_id, ParentSelector parent_selector)
         {
-            return ModelRelation<T, ParentSelector, Access>{field_id, std::move(parent_selector)};
+            return ModelRelation<T, ParentSelector, Access>{field_id, acul::move(parent_selector)};
         }
 
         template <class Seed, class Relation>
@@ -749,7 +750,7 @@ namespace auik
         template <class Seed, class Relation>
         inline auto recursive(Seed seed, Relation relation, bool include_seed = true)
         {
-            return ModelRecursiveQuery<Seed, Relation>{std::move(seed), std::move(relation), include_seed};
+            return ModelRecursiveQuery<Seed, Relation>{acul::move(seed), acul::move(relation), include_seed};
         }
 
         template <class Relation>
@@ -802,13 +803,13 @@ namespace auik
         inline auto recursive_ordered(ModelRecordID root, Relation relation, bool include_root = true)
         {
             acul::vector<ModelRecordID> roots{root};
-            return ModelOrderedRecursiveQuery<Relation>{std::move(roots), std::move(relation), include_root};
+            return ModelOrderedRecursiveQuery<Relation>{acul::move(roots), acul::move(relation), include_root};
         }
 
         template <class Relation>
         inline auto recursive_ordered(acul::vector<ModelRecordID> roots, Relation relation, bool include_roots = true)
         {
-            return ModelOrderedRecursiveQuery<Relation>{std::move(roots), std::move(relation), include_roots};
+            return ModelOrderedRecursiveQuery<Relation>{acul::move(roots), acul::move(relation), include_roots};
         }
 
         template <class Relation>
@@ -825,7 +826,7 @@ namespace auik
                 const u32 index = model.record_index(root);
                 if (index < model.record_count()) root_indices.push_back(index);
             }
-            std::sort(root_indices.begin(), root_indices.end());
+            acul::sort(root_indices.begin(), root_indices.end());
 
             u32 covered_end = 0u;
             for (u32 root_index : root_indices)
@@ -854,7 +855,7 @@ namespace auik
                                                                 ModelOrderedRecursiveQuery<Relation> query)
         {
             acul::vector<ModelRecordID> result;
-            select_model_records(model, std::move(query), result);
+            select_model_records(model, acul::move(query), result);
             return result;
         }
 
@@ -871,13 +872,13 @@ namespace auik
         template <class Query>
         inline auto until(Query query)
         {
-            return ModelQueryUntil<Query>{std::move(query), false};
+            return ModelQueryUntil<Query>{acul::move(query), false};
         }
 
         template <class Query>
         inline auto through(Query query)
         {
-            return ModelQueryUntil<Query>{std::move(query), true};
+            return ModelQueryUntil<Query>{acul::move(query), true};
         }
 
         template <class Query, class Stop>
@@ -908,7 +909,7 @@ namespace auik
                                                                 ModelQueryUntil<Stop> stop)
         {
             acul::vector<ModelRecordID> result;
-            select_model_records(model, std::move(query), std::move(stop), result);
+            select_model_records(model, acul::move(query), acul::move(stop), result);
             return result;
         }
 
@@ -1167,11 +1168,11 @@ namespace auik
         model.make_record_id_cb = make_generated_model_record_id;
 
         ModelRecord record{};
-        auto *field = make_model_field<T>(field_id, std::move(value));
+        auto *field = make_model_field<T>(field_id, acul::move(value));
         add_model_field(record, field);
-        model.add_record(std::move(record));
+        model.add_record(acul::move(record));
 
-        if (!register_model(db, model_id, std::move(model), destroy_model_fields))
+        if (!register_model(db, model_id, acul::move(model), destroy_model_fields))
         {
             field->release();
             return nullptr;
@@ -1250,19 +1251,19 @@ namespace auik
     {
         if (access.pipeline)
         {
-            T next(std::forward<U>(value));
+            T next(acul::forward<U>(value));
             return process_model_field_access_reverse(db, model_id, access, &next);
         }
         auto *field = get_model_value_field<T>(db, model_id, access);
         if (!field) return false;
-        field->value = T(std::forward<U>(value));
+        field->value = T(acul::forward<U>(value));
         return true;
     }
 
     template <class T, class U>
     inline bool set_model_field_access_value(ModelDB *db, ModelID model_id, const ModelFieldAccess &access, U &&value)
     {
-        if (!write_model_field_access_value<T>(db, model_id, access, std::forward<U>(value))) return false;
+        if (!write_model_field_access_value<T>(db, model_id, access, acul::forward<U>(value))) return false;
         if (auto *field = resolve_model_field(db, model_id, access)) dispatch_model_field(*field);
         return true;
     }
@@ -1322,7 +1323,7 @@ namespace auik
     {
         ModelFieldAccess access{};
         return access_model_binding_field(binding, record_id, field_id, access) &&
-               set_model_field_access_value<T>(binding.db, binding.model_id, access, std::forward<U>(value));
+               set_model_field_access_value<T>(binding.db, binding.model_id, access, acul::forward<U>(value));
     }
 
     template <class T, class U>
@@ -1330,7 +1331,7 @@ namespace auik
     {
         ModelFieldAccess access{};
         return access_model_binding_field(binding, access) &&
-               set_model_field_access_value<T>(binding.db, binding.model_id, access, std::forward<U>(value));
+               set_model_field_access_value<T>(binding.db, binding.model_id, access, acul::forward<U>(value));
     }
 
     inline ModelBinding *make_model_binding(ModelID model_id)

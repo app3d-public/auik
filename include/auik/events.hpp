@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/type_traits.hpp>
 #include <acul/bit.hpp>
 #include <acul/enum.hpp>
 #include <acul/hash/hashmap.hpp>
@@ -176,7 +177,7 @@ namespace auik
             right = 0x02,
             middle = 0x04
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
 
     using MouseKey = MouseKeyFlagsBits::enum_type;
@@ -211,7 +212,7 @@ namespace auik
             caps_lock = 0x0010,
             num_lock = 0x0020
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
 
     using KeyMode = acul::flags<KeyModeBits>;
@@ -232,7 +233,7 @@ namespace auik
             change = 0x100,
             drop = 0x200
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
     using EventFlags = acul::flags<EventFlagBits>;
 
@@ -250,7 +251,7 @@ namespace auik
             allow_tab_input = 0x40,
             password = 0x80
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
     using TextFlags = acul::flags<TextFlagBits>;
 

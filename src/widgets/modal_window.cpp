@@ -1,3 +1,4 @@
+#include <acul/utility.hpp>
 #include <acul/assert.hpp>
 #include <auik/auik.hpp>
 #include <auik/detail/depth.hpp>
@@ -33,7 +34,7 @@ namespace auik
               _controls_style({Theme::STYLE_ID_INVALID, AUIK_STYLE_TAG_MODAL_CONTROLS_AREA}),
               _checkbox(checkbox),
               _label(label),
-              _buttons(std::move(buttons))
+              _buttons(acul::move(buttons))
         {
             add_control(_checkbox, make_layout_flags(ChildLayout::inline_, HAlign::left, VAlign::center));
             add_control(_label, make_layout_flags(ChildLayout::inline_, HAlign::left, VAlign::center));
@@ -230,7 +231,7 @@ namespace auik
 
     ModalWindow::ModalWindow(u32 id, acul::string title, const amal::rect &bounds, WindowFlags window_flags,
                              WidgetFlags widget_flags)
-        : Window(id, std::move(title), bounds, window_flags, widget_flags),
+        : Window(id, acul::move(title), bounds, window_flags, widget_flags),
           _center_on_layout(bounds.offset == amal::vec2 AUIK_POS_IGNORE)
     {
         set_window_style_tag(AUIK_STYLE_TAG_MODAL_WINDOW);
@@ -626,8 +627,8 @@ namespace auik
         ModalEntry entry;
         entry.prevent_close = message.prevent_close;
         entry.group_id = message.group_id;
-        entry.message = std::move(message);
-        _entries.push_back(std::move(entry));
+        entry.message = acul::move(message);
+        _entries.push_back(acul::move(entry));
         request_modal_rebuild();
     }
 
@@ -652,11 +653,11 @@ namespace auik
         if (modal.group_id != 0u) ++_group_counts[modal.group_id];
         ModalEntry entry;
         entry.widget = modal.widget;
-        entry.on_close = std::move(modal.on_close);
+        entry.on_close = acul::move(modal.on_close);
         entry.custom = true;
         entry.prevent_close = modal.prevent_close;
         entry.group_id = modal.group_id;
-        _entries.push_back(std::move(entry));
+        _entries.push_back(acul::move(entry));
         request_modal_rebuild();
     }
 
@@ -791,7 +792,7 @@ namespace auik
                 MODAL_INTERNAL_HITTABLE_WIDGET_FLAGS, EventFlagBits::none, button_style);
             buttons.push_back(button);
         }
-        modal->add_child(acul::alloc<ModalControlsRow>(id(), batch_checkbox, batch_label, std::move(buttons)));
+        modal->add_child(acul::alloc<ModalControlsRow>(id(), batch_checkbox, batch_label, acul::move(buttons)));
 
         modal->set_parent(this);
         modal->set_focus_parent(this);

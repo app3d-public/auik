@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/utility.hpp>
 #include "../model.hpp"
 #include "../theme.hpp"
 #include "widget.hpp"
@@ -196,10 +197,10 @@ namespace auik
             add_model_field(
                 record, make_model_field<acul::string>(AUIK_COMBO_BOX_TEXT_FIELD, items[i].str ? items[i].str : ""));
             add_model_field(record, make_model_field<bool>(AUIK_COMBO_BOX_SELECTED_FIELD, i == selected_index));
-            model.add_record(std::move(record));
+            model.add_record(acul::move(record));
         }
 
-        if (!register_model(db, model_id, std::move(model), destroy_model_fields)) return nullptr;
+        if (!register_model(db, model_id, acul::move(model), destroy_model_fields)) return nullptr;
         return find_model(db, model_id);
     }
 

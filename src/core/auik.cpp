@@ -1,3 +1,5 @@
+#include <acul/memory/unique_ptr.hpp>
+#include <acul/utility.hpp>
 #include <auik/auik.hpp>
 #include <acul/assert.hpp>
 #include <auik/detail/context.hpp>
@@ -20,7 +22,7 @@ namespace auik
     {
         struct ShortcutCallbackField final : ModelField
         {
-            explicit ShortcutCallbackField(acul::unique_function<void()> value) : callback(std::move(value))
+            explicit ShortcutCallbackField(acul::unique_function<void()> value) : callback(acul::move(value))
             {
                 id = SHORTCUT_CALLBACK_FIELD_ID;
             }
@@ -64,7 +66,7 @@ namespace auik
             const u32 last = static_cast<u32>(model.records.size() - 1u);
             if (index != last)
             {
-                model.records[index] = std::move(model.records[last]);
+                model.records[index] = acul::move(model.records[last]);
                 model.record_indices[model.records[index].id] = index;
             }
             model.records.erase(model.records.begin() + last);
@@ -139,7 +141,7 @@ namespace auik
         Model model{};
         model.make_record_id_cb = make_generated_model_record_id;
         const ModelID model_id = make_generated_model_id();
-        if (!register_model(db, model_id, std::move(model), destroy_model_fields)) return false;
+        if (!register_model(db, model_id, acul::move(model), destroy_model_fields)) return false;
         io.shortcut_model_db = db;
         io.shortcut_model_id = model_id;
         sync_model_db(db);
@@ -149,7 +151,7 @@ namespace auik
     void set_widget_attach_callback(u32 id, acul::unique_function<void(Widget *)> callback)
     {
         auto &binds = detail::get_context().widget_attach_binds;
-        if (callback) binds[id].on_attach = std::move(callback);
+        if (callback) binds[id].on_attach = acul::move(callback);
         else
         {
             auto it = binds.find(id);
@@ -161,7 +163,7 @@ namespace auik
     void set_widget_detach_callback(u32 id, acul::unique_function<void(Widget *)> callback)
     {
         auto &binds = detail::get_context().widget_attach_binds;
-        if (callback) binds[id].on_detach = std::move(callback);
+        if (callback) binds[id].on_detach = acul::move(callback);
         else
         {
             auto it = binds.find(id);
@@ -871,7 +873,7 @@ namespace auik
             record.id = record_id;
             add_model_field(record, make_model_field<u32>(SHORTCUT_TAG_FIELD_ID, tag));
             add_model_field(record, make_model_field<u32>(SHORTCUT_ID_FIELD_ID, id));
-            auto *callback_field = acul::alloc<ShortcutCallbackField>(std::move(callback));
+            auto *callback_field = acul::alloc<ShortcutCallbackField>(acul::move(callback));
             add_model_field(record, callback_field);
             record.data = callback_field;
 
@@ -879,10 +881,10 @@ namespace auik
             if (index < model->records.size())
             {
                 release_model_record_fields(model->records[index]);
-                model->records[index] = std::move(record);
+                model->records[index] = acul::move(record);
                 return;
             }
-            model->add_record(std::move(record));
+            model->add_record(acul::move(record));
             io.shortcut_model_db->synced = false;
             sync_model_db(io.shortcut_model_db);
         }

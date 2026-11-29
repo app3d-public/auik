@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/utility.hpp>
 #include <auik/detail/text.hpp>
 #include <auik/detail/text_edit.hpp>
 #include <auik/model.hpp>
@@ -19,7 +20,7 @@ namespace auik
         Text(u32 id, acul::string text, amal::vec2 inline_size, WidgetFlags flags,
              TextLayoutFlags layout_flags = default_text_layout_flags())
             : Widget(id, flags, EventFlagBits::none, {{0.0f}, inline_size}, AUIK_TAG_TEXT),
-              _text(std::move(text)),
+              _text(acul::move(text)),
               _style({Theme::STYLE_ID_INVALID, Theme::STYLE_ID_INVALID})
         {
             _layout_config.flags = layout_flags;
@@ -248,7 +249,7 @@ namespace auik
     inline Model *make_text_value_model(ModelDB *db, ModelID model_id = 0u, ModelFieldID field_id = 1u,
                                         acul::string value = {})
     {
-        return make_value_model<acul::string>(db, model_id, field_id, std::move(value));
+        return make_value_model<acul::string>(db, model_id, field_id, acul::move(value));
     }
 
     AUIK_EXPORT void present_model_text_record(ModelBinding *binding, ModelRecord &record, u32 record_index,

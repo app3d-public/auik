@@ -1,8 +1,8 @@
+#include <acul/algorithm.hpp>
+#include <acul/math.hpp>
 #include <amal/trigonometric.hpp>
 #include <auik/detail/rect.hpp>
 #include <auik/detail/vertex_draw/gradients.hpp>
-#include <algorithm>
-#include <cmath>
 
 namespace auik::detail
 {
@@ -22,7 +22,7 @@ namespace auik::detail
             const f32 safe_radius = amal::max(radius, 1e-5f);
             const f32 error = amal::min(max_error, safe_radius);
             const f32 arg = amal::clamp(1.0f - error / safe_radius, -1.0f, 1.0f);
-            const f32 step = std::acos(arg);
+            const f32 step = acul::math::acos(arg);
             if (step <= 1e-5f) return 24u;
 
             const f32 quarter_segment_count_f = amal::ceil((amal::pi<f32>() * 0.25f) / step);
@@ -46,7 +46,7 @@ namespace auik::detail
             auto corner_top = [](f32 px, f32 cx, f32 cy, f32 radius) {
                 const f32 dx = px - cx;
                 const f32 inside = amal::max(radius * radius - dx * dx, 0.0f);
-                return cy - std::sqrt(inside);
+                return cy - acul::math::sqrt(inside);
             };
 
             if (rtl > 0.0f && x < left + rtl) return corner_top(x, left + rtl, top + rtl, rtl);
@@ -59,7 +59,7 @@ namespace auik::detail
             auto corner_bottom = [](f32 px, f32 cx, f32 cy, f32 radius) {
                 const f32 dx = px - cx;
                 const f32 inside = amal::max(radius * radius - dx * dx, 0.0f);
-                return cy + std::sqrt(inside);
+                return cy + acul::math::sqrt(inside);
             };
 
             if (rbl > 0.0f && x < left + rbl) return corner_bottom(x, left + rbl, bottom - rbl, rbl);
@@ -78,7 +78,7 @@ namespace auik::detail
             {
                 const f32 t = static_cast<f32>(i) / static_cast<f32>(segments);
                 const f32 angle = pi - half_pi * t;
-                x_samples.push_back(center_x + std::cos(angle) * radius);
+                x_samples.push_back(center_x + acul::math::cos(angle) * radius);
             }
         }
 
@@ -93,7 +93,7 @@ namespace auik::detail
             {
                 const f32 t = static_cast<f32>(i) / static_cast<f32>(segments);
                 const f32 angle = pi * 1.5f + half_pi * t;
-                x_samples.push_back(center_x + std::cos(angle) * radius);
+                x_samples.push_back(center_x + acul::math::cos(angle) * radius);
             }
         }
 
@@ -147,7 +147,7 @@ namespace auik::detail
             if (!points.empty())
             {
                 const amal::vec2 &last = points.back().position;
-                if (std::abs(last.x - position.x) < 1e-4f && std::abs(last.y - position.y) < 1e-4f) return;
+                if (acul::math::abs(last.x - position.x) < 1e-4f && acul::math::abs(last.y - position.y) < 1e-4f) return;
             }
             points.push_back({position, sample_perimeter_color(sample_rect, colors, color_count, position.x, alpha)});
         }
@@ -163,7 +163,7 @@ namespace auik::detail
             out.reserve(x_samples.size() / 2u + 2u);
             out.push_back(x_samples.front());
             for (size_t i = 1; i + 1 < x_samples.size(); i += 2u) out.push_back(x_samples[i]);
-            if (x_samples.size() > 1u && std::abs(out.back() - x_samples.back()) >= 1e-4f) out.push_back(x_samples.back());
+            if (x_samples.size() > 1u && acul::math::abs(out.back() - x_samples.back()) >= 1e-4f) out.push_back(x_samples.back());
             return out;
         }
 
@@ -294,13 +294,13 @@ namespace auik::detail
             append_right_corner_x_samples(x_samples, right, rbr, seg_br);
         }
 
-        std::sort(x_samples.begin(), x_samples.end());
+        acul::sort(x_samples.begin(), x_samples.end());
         acul::vector<f32> unique_x_samples;
         unique_x_samples.reserve(x_samples.size());
         for (f32 x : x_samples)
         {
             const f32 clamped_x = amal::clamp(x, left, right);
-            if (!unique_x_samples.empty() && std::abs(unique_x_samples.back() - clamped_x) < 1e-4f) continue;
+            if (!unique_x_samples.empty() && acul::math::abs(unique_x_samples.back() - clamped_x) < 1e-4f) continue;
             unique_x_samples.push_back(clamped_x);
         }
         if (unique_x_samples.size() < 2u) return false;

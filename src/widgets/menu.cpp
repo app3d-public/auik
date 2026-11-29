@@ -1,3 +1,4 @@
+#include <acul/utility.hpp>
 #include <auik/auik.hpp>
 #include <auik/detail/depth.hpp>
 #include <auik/detail/rect.hpp>
@@ -12,7 +13,7 @@
 
 namespace auik
 {
-    static acul::vector<StringView> make_string_views(std::initializer_list<const char *> items)
+    static acul::vector<StringView> make_string_views(acul::initializer_list<const char *> items)
     {
         acul::vector<StringView> out;
         out.reserve(items.size());
@@ -612,7 +613,7 @@ namespace auik
 
     void MenuBar::set_item_shortcut(u32 element_id, acul::string shortcut)
     {
-        if (auto *item = find_item(element_id)) item->set_shortcut(std::move(shortcut));
+        if (auto *item = find_item(element_id)) item->set_shortcut(acul::move(shortcut));
     }
 
     void MenuBar::set_popup_viewport(Viewport *viewport)
@@ -683,19 +684,19 @@ namespace auik
 
     MenuBar::MenuItem *MenuBar::append_item(const char *text, acul::unique_function<void(ClickEvent &)> callback)
     {
-        return append_item(StringView{text}, std::move(callback));
+        return append_item(StringView{text}, acul::move(callback));
     }
 
     MenuBar::MenuItem *MenuBar::append_item(acul::string text, acul::unique_function<void(ClickEvent &)> callback)
     {
-        return append_item(StringView{text}, std::move(callback));
+        return append_item(StringView{text}, acul::move(callback));
     }
 
     MenuBar::MenuItem *MenuBar::append_item(StringView text, acul::unique_function<void(ClickEvent &)> callback)
     {
         _menu_base.root_layer().add_groups(1u);
         auto *item = _menu_base.root_layer()[0]->add_item(text);
-        if (callback) item->bind().on_click(std::move(callback));
+        if (callback) item->bind().on_click(acul::move(callback));
         append_root_tab(item);
         rebuild_items();
         return item;
@@ -734,7 +735,7 @@ namespace auik
         rebuild_items();
     }
 
-    void MenuBar::add_items(std::initializer_list<const char *> items) { add_items(make_string_views(items)); }
+    void MenuBar::add_items(acul::initializer_list<const char *> items) { add_items(make_string_views(items)); }
 
     acul::vector<MenuBar::SerializedItem> MenuBar::serialized_items() const
     {
@@ -752,7 +753,7 @@ namespace auik
             serialized.selected = item->selected();
             serialized.next_groups = group_layer_ids(item->group_layer());
 
-            out.push_back(std::move(serialized));
+            out.push_back(acul::move(serialized));
         }
         return out;
     }
@@ -827,7 +828,7 @@ namespace auik
             ids.reserve(group->size());
             for (auto *item : group->items())
                 if (item) ids.push_back(item->element_id());
-            if (!ids.empty()) out.push_back(std::move(ids));
+            if (!ids.empty()) out.push_back(acul::move(ids));
         }
         return out;
     }
@@ -1984,7 +1985,7 @@ namespace auik
                 MenuBar::SerializedItem item{};
                 stream.read(item.id);
                 auto text = detail::read_localized_string(stream);
-                item.text = std::move(text.text);
+                item.text = acul::move(text.text);
                 item.translated = text.translated;
                 stream.read(item.shortcut);
                 u32 group_count = 0u;
@@ -1997,10 +1998,10 @@ namespace auik
                     acul::vector<u32> group;
                     group.resize(item_count);
                     if (!group.empty()) stream.read(group.data(), group.size());
-                    item.next_groups.push_back(std::move(group));
+                    item.next_groups.push_back(acul::move(group));
                 }
                 stream.read(item.selected);
-                out.push_back(std::move(item));
+                out.push_back(acul::move(item));
             }
             return out;
         }

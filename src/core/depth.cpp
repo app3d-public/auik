@@ -1,4 +1,4 @@
-#include <algorithm>
+#include <acul/algorithm.hpp>
 #include <acul/assert.hpp>
 #include <acul/exception/exception.hpp>
 #include <auik/detail/depth.hpp>
@@ -31,7 +31,7 @@ namespace auik::detail
                 }
                 ++count;
             }
-            std::fill(ctx.global_depth_slots + count, ctx.global_depth_slots + global_depth_slot_count, nullptr);
+            acul::fill(ctx.global_depth_slots + count, ctx.global_depth_slots + global_depth_slot_count, nullptr);
             ctx.global_depth_end = count;
             for (u32 i = 0; i < count; ++i)
             {

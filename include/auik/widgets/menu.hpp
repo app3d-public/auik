@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/utility.hpp>
 #include <acul/functional/unique_function.hpp>
 #include "detail/menu_base.hpp"
 #include "detail/popup_trigger.hpp"
@@ -100,7 +101,7 @@ namespace auik
         AUIK_EXPORT void discard_popups();
         AUIK_EXPORT void add_items(u32 count);
         AUIK_EXPORT void add_items(const acul::vector<StringView> &items);
-        AUIK_EXPORT void add_items(std::initializer_list<const char *> items);
+        AUIK_EXPORT void add_items(acul::initializer_list<const char *> items);
         AUIK_EXPORT MenuItem *item(u32 element_id);
         AUIK_EXPORT const MenuItem *item(u32 element_id) const;
         AUIK_EXPORT acul::vector<u32> element_ids() const;
@@ -181,7 +182,7 @@ namespace auik
         return acul::alloc<MenuBar>(id, items);
     }
 
-    inline MenuBar *make_menu_bar(u32 id, std::initializer_list<const char *> items)
+    inline MenuBar *make_menu_bar(u32 id, acul::initializer_list<const char *> items)
     {
         acul::vector<StringView> values;
         values.reserve(items.size());
@@ -198,7 +199,7 @@ namespace auik
         return menu_bar;
     }
 
-    inline MenuBar *make_main_menu_bar(u32 id, std::initializer_list<const char *> items)
+    inline MenuBar *make_main_menu_bar(u32 id, acul::initializer_list<const char *> items)
     {
         acul::vector<StringView> values;
         values.reserve(items.size());

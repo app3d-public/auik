@@ -1,3 +1,5 @@
+#include <acul/algorithm.hpp>
+#include <acul/utility.hpp>
 #include <amal/trigonometric.hpp>
 #include <auik/auik.hpp>
 #include <auik/detail/depth.hpp>
@@ -164,7 +166,7 @@ namespace auik
     {
         acul::vector<ModelFieldID> fields;
         fields.push_back(1u);
-        set_model_binding(binding, std::move(fields), AUIK_TREE_PARENT_FIELD);
+        set_model_binding(binding, acul::move(fields), AUIK_TREE_PARENT_FIELD);
     }
 
     void Tree::set_model_binding(ModelBinding *binding, acul::vector<ModelFieldID> field_ids,
@@ -184,7 +186,7 @@ namespace auik
         _model_data->binding = binding;
         _model_data->parent_field_id = parent_field_id;
 
-        binding->presenter.field_ids = std::move(field_ids);
+        binding->presenter.field_ids = acul::move(field_ids);
         if (binding->presenter.field_ids.empty()) binding->presenter.field_ids.push_back(1u);
         if (!binding->presenter.present_record)
         {
@@ -265,7 +267,7 @@ namespace auik
         if (parent >= _nodes.size()) parent = invalid_node;
         const size_t out = _nodes.size();
         _nodes.push_back({label, parent, true});
-        _node_cells.push_back(std::move(cells));
+        _node_cells.push_back(acul::move(cells));
         rebuild_visible_nodes();
         rebuild_cells();
         invalidate_layout();
@@ -312,7 +314,7 @@ namespace auik
 
     void Tree::set_column_settings(acul::vector<TableColumnSettings> settings)
     {
-        _column_settings = std::move(settings);
+        _column_settings = acul::move(settings);
         invalidate_layout();
     }
 
@@ -340,7 +342,7 @@ namespace auik
 
     void Tree::set_size_overrides(acul::vector<amal::vec2> values, bool column_overrides)
     {
-        _size_overrides = std::move(values);
+        _size_overrides = acul::move(values);
         detail::set_table_flag(_tree_flags, AUIK_TABLE_TREE_FLAG_COLUMN_SIZE_OVERRIDES, column_overrides);
         invalidate_layout();
     }
@@ -1083,7 +1085,7 @@ namespace auik
 
     void Tree::rebuild_cells()
     {
-        auto previous_cells = std::move(_cells);
+        auto previous_cells = acul::move(_cells);
         _cells.clear();
         _widget_nodes.clear();
         for (size_t node = 0u; node < _nodes.size(); ++node)
@@ -1318,9 +1320,9 @@ namespace auik
         // order against the resulting binding; only genuinely created or destroyed records change widget ownership.
         auto *binding = _model_data->binding;
         release_arrow_animations();
-        auto old_nodes = std::move(_nodes);
-        auto old_cells = std::move(_node_cells);
-        auto old_ids = std::move(_model_data->record_ids);
+        auto old_nodes = acul::move(_nodes);
+        auto old_cells = acul::move(_node_cells);
+        auto old_ids = acul::move(_model_data->record_ids);
 
         acul::hashmap<ModelRecordID, size_t> old_indices;
         old_indices.reserve(old_ids.size());
@@ -1338,10 +1340,10 @@ namespace auik
             if (old != old_indices.end() && old->second < old_nodes.size() && old->second < old_cells.size())
             {
                 reused[old->second] = true;
-                auto node = std::move(old_nodes[old->second]);
+                auto node = acul::move(old_nodes[old->second]);
                 node.parent = invalid_node;
-                _nodes.push_back(std::move(node));
-                _node_cells.push_back(std::move(old_cells[old->second]));
+                _nodes.push_back(acul::move(node));
+                _node_cells.push_back(acul::move(old_cells[old->second]));
                 continue;
             }
 
@@ -1351,7 +1353,7 @@ namespace auik
             Node node{};
             node.label = label;
             _nodes.push_back(node);
-            _node_cells.push_back(std::move(cells));
+            _node_cells.push_back(acul::move(cells));
         }
 
         for (size_t index = 0u; index < old_nodes.size(); ++index)
@@ -1400,7 +1402,7 @@ namespace auik
 
         auto *binding = _model_data->binding;
         if (binding->records.size() != _nodes.size() || binding->records.size() != _model_data->record_ids.size() ||
-            !std::equal(binding->records.begin(), binding->records.end(), _model_data->record_ids.begin()))
+            !acul::equal(binding->records.begin(), binding->records.end(), _model_data->record_ids.begin()))
         {
             apply_model_records(ModelRecordsEvent{ModelRecordsOp::reset});
             return;
@@ -1459,13 +1461,13 @@ namespace auik
         if (node >= _nodes.size() || node >= _node_cells.size() || node >= binding->records.size() ||
             binding->records[node] != record_id)
         {
-            if (std::find(binding->records.begin(), binding->records.end(), record_id) != binding->records.end())
+            if (acul::find(binding->records.begin(), binding->records.end(), record_id) != binding->records.end())
                 defer_model_record_refresh(record_id);
             return;
         }
 
         auto *old_label = _nodes[node].label;
-        Row old_cells = std::move(_node_cells[node]);
+        Row old_cells = acul::move(_node_cells[node]);
         auto detach_old = [this](DrawBlock *cell) {
             if (!cell) return;
             cell->invalidate_draw_commands(DrawReasonBits::layout);
@@ -1489,7 +1491,7 @@ namespace auik
         if (!present_model_record(node, label, cells) || !label) label = wrap_tree_cell(nullptr);
 
         _nodes[node].label = label;
-        _node_cells[node] = std::move(cells);
+        _node_cells[node] = acul::move(cells);
         _widget_nodes[label] = node;
         for (auto *cell : _node_cells[node])
             if (cell) _widget_nodes[cell] = node;
@@ -1546,7 +1548,7 @@ namespace auik
             Row cells;
             if (!present_model_record(record_index, label, cells, &parent_record_id)) label = wrap_tree_cell(nullptr);
 
-            const size_t node = add_node(label, std::move(cells), invalid_node);
+            const size_t node = add_node(label, acul::move(cells), invalid_node);
             _model_data->record_nodes[record_id] = node;
             _widget_nodes[label] = node;
             for (auto *cell : _node_cells[node])
@@ -2191,8 +2193,8 @@ namespace auik
             tree->set_alternating_rows((tree_flags & AUIK_TABLE_TREE_FLAG_ALTERNATING_ROWS) != 0u);
             tree->set_column_resizable((tree_flags & AUIK_TABLE_TREE_FLAG_COLUMN_RESIZABLE) != 0u);
             tree->set_default_column_settings(default_settings);
-            tree->set_column_settings(std::move(column_settings));
-            tree->set_size_overrides(std::move(size_overrides),
+            tree->set_column_settings(acul::move(column_settings));
+            tree->set_size_overrides(acul::move(size_overrides),
                                      (tree_flags & AUIK_TABLE_TREE_FLAG_COLUMN_SIZE_OVERRIDES) != 0u);
 
             u32 node_count = 0u;
@@ -2214,7 +2216,7 @@ namespace auik
                 read_node_row(stream, label, cells);
 
                 const size_t new_parent = find_new_parent(remap, original_parent);
-                const size_t new_index = tree->add_node(label, std::move(cells), new_parent);
+                const size_t new_index = tree->add_node(label, acul::move(cells), new_parent);
                 remap.push_back({original_index, new_index});
                 expanded_states.push_back({new_index, expanded});
             }

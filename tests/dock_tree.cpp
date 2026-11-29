@@ -1,3 +1,5 @@
+#include <acul/scalars.hpp>
+#include <acul/utility.hpp>
 #include <auik/auik.hpp>
 #include <auik/pipelines.hpp>
 #include <auik/widgets/detail/dock_tree.hpp>
@@ -10,8 +12,8 @@
 
 struct TestNode
 {
-    std::uint32_t parent = 0xFFFFFFFFu;
-    acul::vector<std::uint32_t> children;
+    u32 parent = 0xFFFFFFFFu;
+    acul::vector<u32> children;
     int payload = 0;
 };
 
@@ -150,7 +152,7 @@ void test_dock_tree()
     const auto second = tree.append(0, {});
     TestNode middle_node{};
     middle_node.payload = 42;
-    const auto middle = tree.append(0, std::move(middle_node), 1);
+    const auto middle = tree.append(0, acul::move(middle_node), 1);
     assert(tree.get(0)->children[0] == first);
     assert(tree.get(0)->children[1] == middle);
     assert(tree.get(0)->children[2] == second);
@@ -183,19 +185,19 @@ void test_dock_tree()
     ctx.dirty_flags |= auik::DirtyFlagBits::destroying;
     auik::detail::g_context = &ctx;
     auik::detail::GPUContext gpu{};
-    gpu.push_clip_rect = [](auto *, const amal::vec4 &rect) -> std::uint16_t {
+    gpu.push_clip_rect = [](auto *, const amal::vec4 &rect) -> u16 {
         clips.push_back(rect);
-        return static_cast<std::uint16_t>(clips.size() - 1);
+        return static_cast<u16>(clips.size() - 1);
     };
-    gpu.update_clip_rect = [](auto *, std::uint16_t id, const amal::vec4 &rect) { clips[id] = rect; };
-    gpu.get_clip_rect = [](auto *, std::uint16_t id) { return id < clips.size() ? &clips[id] : nullptr; };
-    gpu.push_hit_rect = [](auto *, const auik::detail::RectData &rect) -> std::uint32_t {
+    gpu.update_clip_rect = [](auto *, u16 id, const amal::vec4 &rect) { clips[id] = rect; };
+    gpu.get_clip_rect = [](auto *, u16 id) { return id < clips.size() ? &clips[id] : nullptr; };
+    gpu.push_hit_rect = [](auto *, const auik::detail::RectData &rect) -> u32 {
         hits.push_back(rect);
-        return static_cast<std::uint32_t>(hits.size() - 1);
+        return static_cast<u32>(hits.size() - 1);
     };
-    gpu.update_hit_rect = [](auto *, std::uint32_t id, const auik::detail::RectData &rect) { hits[id] = rect; };
+    gpu.update_hit_rect = [](auto *, u32 id, const auik::detail::RectData &rect) { hits[id] = rect; };
     ctx.gpu_ctx = &gpu;
-    std::uint32_t versions[2]{};
+    u32 versions[2]{};
     ctx.frames_in_flight = 1;
     ctx.shared_sync_state[0].buffer_versions = &versions[0];
     ctx.shared_sync_state[1].buffer_versions = &versions[1];

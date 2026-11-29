@@ -1,8 +1,10 @@
+#include <acul/limits.hpp>
+#include <acul/type_traits.hpp>
+#include <acul/math.hpp>
+#include <acul/utility.hpp>
 #include <acul/string/utils.hpp>
 #include <auik/auik.hpp>
 #include <auik/widgets/drag.hpp>
-#include <charconv>
-#include <cmath>
 #include "../core/session_stream_utils.hpp"
 
 namespace auik
@@ -34,22 +36,22 @@ namespace auik
     template <typename T>
     static T clamp_value(T value, T min_value, T max_value)
     {
-        if (min_value > max_value) std::swap(min_value, max_value);
+        if (min_value > max_value) acul::swap(min_value, max_value);
         return amal::clamp(value, min_value, max_value);
     }
 
     template <typename T>
     static T cast_drag_value(f64 value)
     {
-        if constexpr (std::is_integral_v<T>) return static_cast<T>(std::llround(value));
+        if constexpr (acul::is_integral_v<T>) return static_cast<T>(acul::math::llround(value));
         else return static_cast<T>(value);
     }
 
     template <typename T>
     static f64 normalize_decimal_noise(f64 value)
     {
-        if constexpr (std::is_integral_v<T>) return value;
-        if (!std::isfinite(value)) return value;
+        if constexpr (acul::is_integral_v<T>) return value;
+        if (!acul::math::isfinite(value)) return value;
 
         // Values stored in binary floating point often lie a fraction of an ULP away from the decimal value that
         // produced them (350.65f -> 350.649993...). Recover that decimal before applying drag steps. This is adaptive
@@ -59,14 +61,14 @@ namespace auik
         // degrees -> radians -> degrees). Allow a few ULPs so the accumulated conversion error is still recovered
         // as the original decimal value, without imposing a fixed number of displayed decimal places.
         constexpr f64 max_accumulated_error_ulps = 4.0;
-        const f64 tolerance = max_accumulated_error_ulps * static_cast<f64>(std::numeric_limits<T>::epsilon()) *
+        const f64 tolerance = max_accumulated_error_ulps * static_cast<f64>(acul::numeric_limits<T>::epsilon()) *
                               amal::max(amal::abs(value), 1.0);
         f64 scale = 1.0;
-        for (int digits = 0; digits < std::numeric_limits<T>::max_digits10; ++digits)
+        for (int digits = 0; digits < acul::numeric_limits<T>::max_digits10; ++digits)
         {
             const f64 scaled = value * scale;
-            if (!std::isfinite(scaled)) break;
-            const f64 rounded = std::round(scaled) / scale;
+            if (!acul::math::isfinite(scaled)) break;
+            const f64 rounded = acul::math::round(scaled) / scale;
             if (amal::abs(value - rounded) <= tolerance) return rounded == 0.0 ? 0.0 : rounded;
             scale *= 10.0;
         }
@@ -76,7 +78,7 @@ namespace auik
     template <typename T>
     static T cast_relative_stepped_drag_value(f64 origin, f64 step_count, f64 speed)
     {
-        if constexpr (std::is_integral_v<T>) return cast_drag_value<T>(origin + step_count * speed);
+        if constexpr (acul::is_integral_v<T>) return cast_drag_value<T>(origin + step_count * speed);
         else
         {
             origin = normalize_decimal_noise<T>(origin);
@@ -92,14 +94,14 @@ namespace auik
         if (speed != AUIK_DRAG_SPEED_DYNAMIC) return static_cast<f64>(speed);
 
         const f64 magnitude = amal::abs(static_cast<f64>(value));
-        if (!std::isfinite(magnitude) || magnitude == 0.0)
+        if (!acul::math::isfinite(magnitude) || magnitude == 0.0)
         {
-            if constexpr (std::is_integral_v<T>) return 1.0;
+            if constexpr (acul::is_integral_v<T>) return 1.0;
             else return 0.01;
         }
 
-        const f64 dynamic_speed = std::pow(10.0, std::floor(std::log10(magnitude)) - 2.0);
-        if constexpr (std::is_integral_v<T>) return amal::max(dynamic_speed, 1.0);
+        const f64 dynamic_speed = acul::math::pow(10.0, acul::math::floor(acul::math::log10(magnitude)) - 2.0);
+        if constexpr (acul::is_integral_v<T>) return amal::max(dynamic_speed, 1.0);
         else return dynamic_speed;
     }
 
@@ -135,7 +137,7 @@ namespace auik
 
             bool parse(f64 &value)
             {
-                if (!expression(value, 0) || !std::isfinite(value)) return false;
+                if (!expression(value, 0) || !acul::math::isfinite(value)) return false;
                 skip_spaces();
                 return _cursor == _end;
             }
@@ -194,9 +196,7 @@ namespace auik
                 }
                 else
                 {
-                    const auto result = std::from_chars(_cursor, _end, value);
-                    if (result.ec != std::errc{} || !std::isfinite(value)) return false;
-                    _cursor = result.ptr;
+                    if (!acul::stod(_cursor, _end, value) || !acul::math::isfinite(value)) return false;
                 }
                 if (negative) value = -value;
                 return true;
@@ -231,7 +231,7 @@ namespace auik
         template <typename T>
         bool Draggable<T>::assign_value(T value, bool manual_change)
         {
-            if constexpr (std::is_floating_point_v<T>)
+            if constexpr (acul::is_floating_point_v<T>)
                 value = cast_drag_value<T>(normalize_decimal_noise<T>(static_cast<f64>(value)));
             value = clamp_value(value, _min_value, _max_value);
             if (_value == value && !manual_change) return false;
@@ -519,7 +519,7 @@ namespace auik
         acul::string Draggable<T>::format_value(T value) const
         {
             acul::string out;
-            if constexpr (std::is_integral_v<T>) out = acul::to_string(static_cast<int>(value));
+            if constexpr (acul::is_integral_v<T>) out = acul::to_string(static_cast<int>(value));
             else out = format_display_float(value, _display_precision);
 
             return out;
@@ -616,8 +616,8 @@ namespace auik
         {
             const auto common = detail::read_widget_common_data(stream);
             int value = 0;
-            int min_value = std::numeric_limits<int>::lowest();
-            int max_value = std::numeric_limits<int>::max();
+            int min_value = acul::numeric_limits<int>::lowest();
+            int max_value = acul::numeric_limits<int>::max();
             f32 speed = 1.0f;
             u32 text_flags = 0u;
             u32 style_tag = AUIK_STYLE_TAG_TEXTBOX;
@@ -646,8 +646,8 @@ namespace auik
         {
             const auto common = detail::read_widget_common_data(stream);
             f32 value = 0.0f;
-            f32 min_value = std::numeric_limits<f32>::lowest();
-            f32 max_value = std::numeric_limits<f32>::max();
+            f32 min_value = acul::numeric_limits<f32>::lowest();
+            f32 max_value = acul::numeric_limits<f32>::max();
             f32 speed = 1.0f;
             u32 text_flags = 0u;
             u32 style_tag = AUIK_STYLE_TAG_TEXTBOX;
@@ -676,8 +676,8 @@ namespace auik
         {
             const auto common = detail::read_widget_common_data(stream);
             f64 value = 0.0;
-            f64 min_value = std::numeric_limits<f64>::lowest();
-            f64 max_value = std::numeric_limits<f64>::max();
+            f64 min_value = acul::numeric_limits<f64>::lowest();
+            f64 max_value = acul::numeric_limits<f64>::max();
             f32 speed = 1.0f;
             u32 text_flags = 0u;
             u32 style_tag = AUIK_STYLE_TAG_TEXTBOX;

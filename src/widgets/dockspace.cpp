@@ -1,3 +1,5 @@
+#include <acul/cstring.hpp>
+#include <acul/utility.hpp>
 #include <auik/auik.hpp>
 #include <acul/assert.hpp>
 #include <auik/detail/depth.hpp>
@@ -301,7 +303,7 @@ namespace auik
         Node node{};
         node.parent = parent;
         node.settings = settings;
-        _tree.append(parent, std::move(node), position);
+        _tree.append(parent, acul::move(node), position);
         if (split) _tree.nodes()[id].axis = _tree.nodes()[parent].axis;
         return id;
     }
@@ -788,7 +790,7 @@ namespace auik
                 const auto title = node.windows[i]->get_title();
                 const auto current = node.tabbar->item_at(static_cast<u32>(i))->source_text();
                 if (current.is_translated != title.is_translated ||
-                    std::strcmp(current.str ? current.str : "", title.str ? title.str : "") != 0)
+                    acul::strcmp(current.str ? current.str : "", title.str ? title.str : "") != 0)
                 {
                     same_titles = false;
                     break;
@@ -1717,8 +1719,8 @@ namespace auik
 
             if (order_valid && order_changed)
             {
-                node.windows = std::move(windows);
-                node.undocked_bounds = std::move(undocked_bounds);
+                node.windows = acul::move(windows);
+                node.undocked_bounds = acul::move(undocked_bounds);
                 for (size_t i = 0; i < node.windows.size(); ++i)
                     node.tabbar->set_item_user_data(static_cast<u32>(i), node.windows[i]);
             }
@@ -2603,7 +2605,7 @@ namespace auik
                 throw acul::runtime_error("invalid dockspace window count");
             }
 
-            auto serialized_bounds = std::move(node.undocked_bounds);
+            auto serialized_bounds = acul::move(node.undocked_bounds);
             node.undocked_bounds.clear();
             node.windows.reserve(windows.size());
             node.undocked_bounds.reserve(windows.size());

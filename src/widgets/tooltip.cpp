@@ -1,3 +1,4 @@
+#include <acul/utility.hpp>
 #include <auik/auik.hpp>
 #include <auik/detail/context.hpp>
 #include <auik/detail/depth.hpp>
@@ -118,7 +119,7 @@ namespace auik
         info->window = window;
         info->task_owner = (static_cast<u64>(AUIK_UD_POPUP_TIP) << 32u) | widget->id();
         auto &binding = widget->bind();
-        info->previous_hover = std::move(binding.on_hover_fn);
+        info->previous_hover = acul::move(binding.on_hover_fn);
         binding.on_hover([info](HoverEvent &event) {
             if (info->previous_hover) info->previous_hover(event);
             info->tracking = event.state == HoverState::enter;
@@ -133,8 +134,8 @@ namespace auik
         if (!widget) return;
         auto *info = widget->get_user_data<PopupTipInfo>(AUIK_UD_POPUP_TIP);
         if (!info) return;
-        auto previous_hover = std::move(info->previous_hover);
-        widget->bind().on_hover(std::move(previous_hover));
+        auto previous_hover = acul::move(info->previous_hover);
+        widget->bind().on_hover(acul::move(previous_hover));
         widget->erase_user_data(AUIK_UD_POPUP_TIP);
     }
 } // namespace auik

@@ -1,3 +1,5 @@
+#include <acul/cstddef.hpp>
+#include <acul/utility.hpp>
 #include <auik/detail/atlas.hpp>
 #include <assert.h>
 #include <auik/detail/context.hpp>
@@ -45,8 +47,8 @@ namespace auik::detail
                 static_cast<size_t>(src.width) * src.channels.size() * src.format.bytes_per_channel;
             const size_t dst_row_bytes =
                 static_cast<size_t>(dst.width) * dst.channels.size() * dst.format.bytes_per_channel;
-            const auto *src_pixels = static_cast<const std::byte *>(src.pixels);
-            auto *dst_pixels = static_cast<std::byte *>(dst.pixels);
+            const auto *src_pixels = static_cast<const acul::byte *>(src.pixels);
+            auto *dst_pixels = static_cast<acul::byte *>(dst.pixels);
             for (u32 y = 0; y < src.height; ++y)
                 memcpy(dst_pixels + y * dst_row_bytes, src_pixels + y * row_bytes, row_bytes);
         }
@@ -103,7 +105,7 @@ namespace auik::detail
 
                 acul::release(page.surface.pixels);
                 page.surface = grown_surface;
-                page.packer = std::move(grown_packer);
+                page.packer = acul::move(grown_packer);
 
                 if (!create_page_texture(page, gpu_ctx)) return false;
                 return true;

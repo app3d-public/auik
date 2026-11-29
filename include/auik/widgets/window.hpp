@@ -1,5 +1,7 @@
 #pragma once
 
+#include <acul/type_traits.hpp>
+#include <acul/utility.hpp>
 #include "containers.hpp"
 #include "menu.hpp"
 
@@ -41,7 +43,7 @@ namespace auik
             rubber_band = 0x100
         };
 
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
 
     using WindowFlags = acul::flags<WindowFlagBits>;
@@ -109,13 +111,13 @@ namespace auik
             _resize_dir = {0, 0};
         }
 
-        void on_context_menu(acul::unique_function<bool(const amal::vec2 &)> fn) { _context_menu = std::move(fn); }
+        void on_context_menu(acul::unique_function<bool(const amal::vec2 &)> fn) { _context_menu = acul::move(fn); }
         AUIK_EXPORT virtual bool open_context_menu(const amal::vec2 &position);
         RubberBand *rubber_band() const { return _rubber_band; }
         RubberBand *get_rubber_band() const { return _rubber_band; }
         void on_rubber_band_commit(acul::unique_function<void(RubberBandCommitEvent &)> callback)
         {
-            _on_rubber_band_commit = std::move(callback);
+            _on_rubber_band_commit = acul::move(callback);
         }
         StringView get_title() const { return _title; }
         AUIK_EXPORT void set_title(StringView title);

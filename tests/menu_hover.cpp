@@ -1,3 +1,4 @@
+#include <acul/io/stdio.hpp>
 #include <auik/auik.hpp>
 #include "focus_helpers.hpp"
 #include <auik/pipelines.hpp>
@@ -521,7 +522,7 @@ static void run_popup_tests(bool comboboxes)
         ctx.disposal_queue.discard();
     }
     detail::g_context = nullptr;
-    std::puts(comboboxes ? "PASS: combo routing, scroll, focus and outside dismissal" :
+    acul::puts(comboboxes ? "PASS: combo routing, scroll, focus and outside dismissal" :
                           "PASS: service menu hover/click; titlebar popup emits quad/hit depths above a later root panel");
 }
 

@@ -1,7 +1,7 @@
+#include <acul/math.hpp>
 #include <auik/animation.hpp>
 #include <auik/auik.hpp>
 #include <cassert>
-#include <cmath>
 
 namespace
 {
@@ -12,7 +12,7 @@ namespace
         void draw(auik::DrawCtx &) override {}
     };
 
-    bool close(f32 a, f32 b) { return std::abs(a - b) < 0.001f; }
+    bool close(f32 a, f32 b) { return acul::math::abs(a - b) < 0.001f; }
 }
 
 void test_bounds_animation()

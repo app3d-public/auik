@@ -1,3 +1,4 @@
+#include <acul/utility.hpp>
 #include <auik/widgets/dock_layout.hpp>
 #include <acul/assert.hpp>
 #include "../core/session_stream_utils.hpp"
@@ -132,7 +133,7 @@ namespace auik
         node.parent = parent;
         node.settings = settings;
         update_node_style_cache(node);
-        _tree.append(parent, std::move(node));
+        _tree.append(parent, acul::move(node));
         auto &parent_node = _tree.nodes()[parent];
         if (split) _tree.nodes()[id].axis = parent_node.axis;
         return id;

@@ -1,3 +1,5 @@
+#include <acul/memory/shared_ptr.hpp>
+#include <acul/memory/unique_ptr.hpp>
 #include <auik/auik.hpp>
 #include <auik/cache.hpp>
 #include <auik/detail/context.hpp>
@@ -30,7 +32,6 @@
 #include <auik/widgets/tree.hpp>
 #include <auik/widgets/widget.hpp>
 #include <auik/widgets/window.hpp>
-#include "acul/memory/smart_ptr.hpp"
 #include "umbf/umbf.hpp"
 
 namespace auik

@@ -1,3 +1,5 @@
+#include <acul/memory/shared_ptr.hpp>
+#include <acul/math.hpp>
 #include <auik/auik.hpp>
 #include <auik/detail/depth.hpp>
 #include <auik/detail/rect.hpp>
@@ -243,8 +245,8 @@ namespace auik
         const amal::vec2 centered{viewport.x + x_space * 0.5f, viewport.y + y_space * 0.5f};
         const f32 cascade_limit_x = amal::max(x_space * 0.5f, step);
         const f32 cascade_limit_y = amal::max(y_space * 0.5f, step);
-        const f32 cascade_x = std::fmod(step * static_cast<f32>(index), cascade_limit_x);
-        const f32 cascade_y = std::fmod(step * static_cast<f32>(index), cascade_limit_y);
+        const f32 cascade_x = acul::math::fmod(step * static_cast<f32>(index), cascade_limit_x);
+        const f32 cascade_y = acul::math::fmod(step * static_cast<f32>(index), cascade_limit_y);
         const amal::vec2 local{amal::clamp(centered.x + cascade_x, viewport.x, viewport.x + x_space),
                                amal::clamp(centered.y + cascade_y, viewport.y, viewport.y + y_space)};
         return local;

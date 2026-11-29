@@ -1,3 +1,6 @@
+#include <acul/io/stdio.hpp>
+#include <acul/exception/exception.hpp>
+#include <acul/utility.hpp>
 #include <auik/auik.hpp>
 #include <auik/detail/depth.hpp>
 #include <auik/widgets/window.hpp>
@@ -32,7 +35,7 @@ namespace
         {
             ++depths;
             Widget::update_depth(range);
-            if (during_depth) { auto callback = std::move(during_depth); callback(); }
+            if (during_depth) { auto callback = acul::move(during_depth); callback(); }
         }
         void update_layout(bool measured) override
         {
@@ -249,7 +252,7 @@ void test_depth_order()
         overflow.update_depth = [](void *, const amal::vec2 &) {};
         bool rejected = false;
         try { detail::acquire_global_depth(overflow); }
-        catch (const std::exception &) { rejected = true; }
+        catch (const acul::std_exception &) { rejected = true; }
         assert(rejected && overflow.index == global_depth_slot_count);
         const auto later = contexts[2]->depth_range();
         ctx.dirty_flags &= ~DirtyFlagBits::layout;
@@ -379,5 +382,5 @@ void test_depth_order()
         ctx.disposal_queue.discard();
     }
     detail::g_context = nullptr;
-    std::puts("PASS: chronological depth allocation, compaction, popup ownership and deferred callback lifetime");
+    acul::puts("PASS: chronological depth allocation, compaction, popup ownership and deferred callback lifetime");
 }

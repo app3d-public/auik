@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/utility.hpp>
 #include <acul/point.hpp>
 #include <acul/vector.hpp>
 #include "../model.hpp"
@@ -342,7 +343,7 @@ namespace auik
     {
         constexpr WidgetFlags widget_flags = WidgetFlagBits::visible | WidgetFlagBits::attachable |
                                              WidgetFlagBits::cache_snapshot | WidgetFlagBits::hittable;
-        return acul::alloc<Table>(id, std::move(rows), inline_size, widget_flags, AUIK_STYLE_TAG_TABLE);
+        return acul::alloc<Table>(id, acul::move(rows), inline_size, widget_flags, AUIK_STYLE_TAG_TABLE);
     }
 
     inline Table::Cell make_table_cell(Widget *child = nullptr,

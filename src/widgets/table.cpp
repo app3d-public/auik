@@ -1,3 +1,6 @@
+#include <acul/limits.hpp>
+#include <acul/algorithm.hpp>
+#include <acul/utility.hpp>
 #include <auik/auik.hpp>
 #include <auik/detail/depth.hpp>
 #include <auik/detail/rect.hpp>
@@ -151,7 +154,7 @@ namespace auik
     Table::Table(u32 id, Rows rows, amal::vec2 inline_size, WidgetFlags flags, u32 style_tag_id)
         : Widget(id, flags, EventFlagBits::click | EventFlagBits::hover | EventFlagBits::drag,
                  {{0.0f, 0.0f}, inline_size}, style_tag_id),
-          _rows(std::move(rows)),
+          _rows(acul::move(rows)),
           _style({Theme::STYLE_ID_INVALID, style_tag_id})
     {
         rebuild_cells();
@@ -198,7 +201,7 @@ namespace auik
         _model_data = acul::alloc<ModelData>();
         _model_data->binding = binding;
 
-        binding->presenter.field_ids = std::move(field_ids);
+        binding->presenter.field_ids = acul::move(field_ids);
         if (binding->presenter.field_ids.empty()) binding->presenter.field_ids.push_back(1u);
         if (!binding->presenter.present_record)
         {
@@ -254,8 +257,8 @@ namespace auik
         // The binding has already consumed the event and contains the final record order. Reconcile against it so
         // create/destroy only allocate or release affected rows, while move/order preserve their existing widgets.
         auto *binding = _model_data->binding;
-        auto old_rows = std::move(_rows);
-        auto old_ids = std::move(_model_data->record_ids);
+        auto old_rows = acul::move(_rows);
+        auto old_ids = acul::move(_model_data->record_ids);
         acul::hashmap<ModelRecordID, size_t> old_indices;
         old_indices.reserve(old_ids.size());
         for (size_t index = 0u; index < old_ids.size(); ++index) old_indices[old_ids[index]] = index;
@@ -270,13 +273,13 @@ namespace auik
             if (old != old_indices.end() && old->second < old_rows.size())
             {
                 reused[old->second] = true;
-                rows.push_back(std::move(old_rows[old->second]));
+                rows.push_back(acul::move(old_rows[old->second]));
             }
             else
             {
                 Row row;
                 present_model_record(index, row);
-                rows.push_back(std::move(row));
+                rows.push_back(acul::move(row));
             }
         }
 
@@ -287,7 +290,7 @@ namespace auik
             release_table_row(old_rows[index]);
         }
 
-        _rows = std::move(rows);
+        _rows = acul::move(rows);
         _model_data->record_ids = binding->records;
         _model_data->record_rows.clear();
         _model_data->record_rows.reserve(binding->records.size());
@@ -327,7 +330,7 @@ namespace auik
         if (found == _model_data->record_rows.end() || found->second >= _rows.size() ||
             found->second >= binding->records.size() || binding->records[found->second] != record_id)
         {
-            if (std::find(binding->records.begin(), binding->records.end(), record_id) != binding->records.end())
+            if (acul::find(binding->records.begin(), binding->records.end(), record_id) != binding->records.end())
                 defer_model_record_refresh(record_id);
             return;
         }
@@ -346,7 +349,7 @@ namespace auik
         // until the previous widgets have been detached and destroyed.
         Row row;
         present_model_record(found->second, row);
-        old_row = std::move(row);
+        old_row = acul::move(row);
         rebuild_cells();
         invalidate_layout();
     }
@@ -355,7 +358,7 @@ namespace auik
     {
         for (auto &row : _rows) release_table_row(row);
         _rows.clear();
-        _rows = std::move(rows);
+        _rows = acul::move(rows);
         _cell_style_tags.clear();
         set_table_flag(_table_flags, AUIK_TABLE_FLAG_ROW_SIZE_OVERRIDES, false);
         if (!has_table_flag(_table_flags, AUIK_TABLE_FLAG_COLUMN_SIZE_OVERRIDES)) _size_overrides.clear();
@@ -383,14 +386,14 @@ namespace auik
             _model_data->record_rows[binding->records[record_index]] = record_index;
             Row row;
             present_model_record(record_index, row);
-            rows.push_back(std::move(row));
+            rows.push_back(acul::move(row));
         }
-        set_rows(std::move(rows));
+        set_rows(acul::move(rows));
     }
 
     void Table::add_row(Row row)
     {
-        _rows.push_back(std::move(row));
+        _rows.push_back(acul::move(row));
         rebuild_cells();
         invalidate_layout();
     }
@@ -405,7 +408,7 @@ namespace auik
             for (size_t column_i = old_size; column_i < _rows[row].size(); ++column_i) _rows[row][column_i] = nullptr;
         }
         if (_rows[row][column]) acul::release(_rows[row][column]);
-        _rows[row][column] = std::move(value);
+        _rows[row][column] = acul::move(value);
         rebuild_cells();
         invalidate_layout();
     }
@@ -413,7 +416,7 @@ namespace auik
     void Table::set_header(Row header)
     {
         release_table_row(_header);
-        _header = std::move(header);
+        _header = acul::move(header);
         rebuild_cells();
         invalidate_layout();
     }
@@ -447,7 +450,7 @@ namespace auik
 
     void Table::set_column_settings(acul::vector<TableColumnSettings> settings)
     {
-        _column_settings = std::move(settings);
+        _column_settings = acul::move(settings);
         invalidate_layout();
     }
 
@@ -482,7 +485,7 @@ namespace auik
 
     void Table::set_size_overrides(acul::vector<amal::vec2> values, bool column_overrides, bool row_overrides)
     {
-        _size_overrides = std::move(values);
+        _size_overrides = acul::move(values);
         set_table_flag(_table_flags, AUIK_TABLE_FLAG_COLUMN_SIZE_OVERRIDES, column_overrides);
         set_table_flag(_table_flags, AUIK_TABLE_FLAG_ROW_SIZE_OVERRIDES, row_overrides);
         invalidate_layout();
@@ -662,8 +665,8 @@ namespace auik
 
         Rows next_rows;
         next_rows.reserve(_rows.size());
-        for (size_t index : order) next_rows.push_back(std::move(_rows[index]));
-        _rows = std::move(next_rows);
+        for (size_t index : order) next_rows.push_back(acul::move(_rows[index]));
+        _rows = acul::move(next_rows);
 
         if (has_table_flag(_table_flags, AUIK_TABLE_FLAG_ROW_SIZE_OVERRIDES))
         {
@@ -674,7 +677,7 @@ namespace auik
                 const size_t src = order[row];
                 next_overrides[row].y = src < _size_overrides.size() ? _size_overrides[src].y : 0.0f;
             }
-            _size_overrides = std::move(next_overrides);
+            _size_overrides = acul::move(next_overrides);
         }
         _resize_size_basis.clear();
         _resizing_row = static_cast<size_t>(-1);
@@ -690,8 +693,8 @@ namespace auik
 
         Rows next_rows;
         next_rows.reserve(_rows.size());
-        for (size_t index : order) next_rows.push_back(std::move(_rows[index]));
-        _rows = std::move(next_rows);
+        for (size_t index : order) next_rows.push_back(acul::move(_rows[index]));
+        _rows = acul::move(next_rows);
 
         if (has_table_flag(_table_flags, AUIK_TABLE_FLAG_ROW_SIZE_OVERRIDES))
         {
@@ -702,7 +705,7 @@ namespace auik
                 const size_t src = order[row];
                 next_overrides[row].y = src < _size_overrides.size() ? _size_overrides[src].y : 0.0f;
             }
-            _size_overrides = std::move(next_overrides);
+            _size_overrides = acul::move(next_overrides);
         }
         _resize_size_basis.clear();
         _resizing_row = static_cast<size_t>(-1);
@@ -724,9 +727,9 @@ namespace auik
             for (size_t column = 0; column < order.size(); ++column)
             {
                 const size_t src = order[column];
-                if (src < _header.size()) next_header[column] = std::move(_header[src]);
+                if (src < _header.size()) next_header[column] = acul::move(_header[src]);
             }
-            _header = std::move(next_header);
+            _header = acul::move(next_header);
         }
 
         for (auto &row : _rows)
@@ -736,9 +739,9 @@ namespace auik
             for (size_t column = 0; column < order.size(); ++column)
             {
                 const size_t src = order[column];
-                if (src < row.size()) next_row[column] = std::move(row[src]);
+                if (src < row.size()) next_row[column] = acul::move(row[src]);
             }
-            row = std::move(next_row);
+            row = acul::move(next_row);
         }
 
         if (!_column_settings.empty())
@@ -747,7 +750,7 @@ namespace auik
             next_settings.resize(columns_count);
             for (size_t column = 0; column < order.size(); ++column)
                 next_settings[column] = settings_for_column(order[column]);
-            _column_settings = std::move(next_settings);
+            _column_settings = acul::move(next_settings);
         }
 
         if (has_table_flag(_table_flags, AUIK_TABLE_FLAG_COLUMN_SIZE_OVERRIDES))
@@ -759,7 +762,7 @@ namespace auik
                 const size_t src = order[column];
                 next_overrides[column].x = src < _size_overrides.size() ? _size_overrides[src].x : 0.0f;
             }
-            _size_overrides = std::move(next_overrides);
+            _size_overrides = acul::move(next_overrides);
         }
         _resize_size_basis.clear();
         _resizing_column = static_cast<size_t>(-1);
@@ -781,9 +784,9 @@ namespace auik
             for (size_t column = 0; column < order.size(); ++column)
             {
                 const size_t src = order[column];
-                if (src < _header.size()) next_header[column] = std::move(_header[src]);
+                if (src < _header.size()) next_header[column] = acul::move(_header[src]);
             }
-            _header = std::move(next_header);
+            _header = acul::move(next_header);
         }
 
         for (auto &row : _rows)
@@ -793,9 +796,9 @@ namespace auik
             for (size_t column = 0; column < order.size(); ++column)
             {
                 const size_t src = order[column];
-                if (src < row.size()) next_row[column] = std::move(row[src]);
+                if (src < row.size()) next_row[column] = acul::move(row[src]);
             }
-            row = std::move(next_row);
+            row = acul::move(next_row);
         }
 
         if (!_column_settings.empty())
@@ -804,7 +807,7 @@ namespace auik
             next_settings.resize(columns_count);
             for (size_t column = 0; column < order.size(); ++column)
                 next_settings[column] = settings_for_column(order[column]);
-            _column_settings = std::move(next_settings);
+            _column_settings = acul::move(next_settings);
         }
 
         if (has_table_flag(_table_flags, AUIK_TABLE_FLAG_COLUMN_SIZE_OVERRIDES))
@@ -816,7 +819,7 @@ namespace auik
                 const size_t src = order[column];
                 next_overrides[column].x = src < _size_overrides.size() ? _size_overrides[src].x : 0.0f;
             }
-            _size_overrides = std::move(next_overrides);
+            _size_overrides = acul::move(next_overrides);
         }
         _resize_size_basis.clear();
         _resizing_column = static_cast<size_t>(-1);
@@ -1719,7 +1722,7 @@ namespace auik
             for (u32 cell_i = 0u; cell_i < cell_count; ++cell_i)
             {
                 const u32 column = columns[cell_i];
-                if (column == std::numeric_limits<u32>::max())
+                if (column == acul::numeric_limits<u32>::max())
                 {
                     for (auto *block : blocks)
                         if (block) acul::release(block);
@@ -1875,13 +1878,13 @@ namespace auik
             table->set_column_resizable((table_flags & AUIK_TABLE_FLAG_COLUMN_RESIZABLE) != 0u);
             table->set_row_resizable((table_flags & AUIK_TABLE_FLAG_ROW_RESIZABLE) != 0u);
             table->set_default_column_settings(default_settings);
-            table->set_column_settings(std::move(column_settings));
-            table->set_size_overrides(std::move(size_overrides),
+            table->set_column_settings(acul::move(column_settings));
+            table->set_size_overrides(acul::move(size_overrides),
                                       (table_flags & AUIK_TABLE_FLAG_COLUMN_SIZE_OVERRIDES) != 0u,
                                       (table_flags & AUIK_TABLE_FLAG_ROW_SIZE_OVERRIDES) != 0u);
 
             auto header = read_widget_row(stream);
-            if (!header.empty()) table->set_header(std::move(header));
+            if (!header.empty()) table->set_header(acul::move(header));
 
             u32 row_count = 0u;
             stream.read(row_count);
@@ -1898,9 +1901,9 @@ namespace auik
                     acul::release(table);
                     throw acul::runtime_error("Duplicate table row index");
                 }
-                rows[row_index] = std::move(row);
+                rows[row_index] = acul::move(row);
             }
-            table->set_rows(std::move(rows));
+            table->set_rows(acul::move(rows));
 
             for (const auto &entry : cell_styles)
                 if (entry.tag_id != 0u) table->set_cell_style_tag(entry.row, entry.column, entry.tag_id);

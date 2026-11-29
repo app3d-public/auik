@@ -1,3 +1,5 @@
+#include <acul/algorithm.hpp>
+#include <acul/utility.hpp>
 #include <auik/auik.hpp>
 #include <auik/detail/depth.hpp>
 #include <auik/detail/rect.hpp>
@@ -490,10 +492,10 @@ namespace auik
             {
                 acul::string text{};
                 read_model_binding_value(*_model_binding, record_id, TABBAR_MODEL_TEXT_FIELD_ID, text);
-                items.push_back(std::move(text));
+                items.push_back(acul::move(text));
             }
         }
-        set_items(std::move(items));
+        set_items(acul::move(items));
         sync_selection_from_model_binding();
         sync_changed_from_model_binding();
         update_depth(depth_range());
@@ -1020,7 +1022,7 @@ namespace auik
         Widget::update_layout(true);
 
         if (detail::is_fast_layout_update() && !popup() && !scroll() && !movable() && !_on_changed_icon_create &&
-            std::none_of(_items.begin(), _items.end(), [](const auto &item) { return item.close_button != nullptr; }))
+            acul::none_of(_items.begin(), _items.end(), [](const auto &item) { return item.close_button != nullptr; }))
         {
             const f32 content_x = position().x + padding.x;
             const f32 content_y = position().y + padding.y;
@@ -2266,7 +2268,7 @@ namespace auik
             {
                 auto item = detail::read_localized_string(stream);
                 out.translated_items.push_back(item.translated);
-                out.items.push_back(std::move(item.text));
+                out.items.push_back(acul::move(item.text));
             }
             u32 selected_ids_count = 0u;
             stream.read(selected_ids_count);

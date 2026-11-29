@@ -1,5 +1,9 @@
 #pragma once
 
+#include <acul/memory/shared_ptr.hpp>
+#include <acul/cstring.hpp>
+#include <acul/type_traits.hpp>
+#include <acul/utility.hpp>
 #include <acul/enum.hpp>
 #include <acul/functional/unique_function.hpp>
 #include <acul/string/string.hpp>
@@ -76,7 +80,7 @@ namespace auik
             cache_snapshot = 0x20,
             cache_global = 0x40
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
 
     using WidgetFlags = acul::flags<WidgetFlagBits>;
@@ -91,7 +95,7 @@ namespace auik
             style_invalidated = 0x4,
             visible = 0x8
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
 
     using WidgetStateFlags = acul::flags<WidgetStateFlagBits>;
@@ -110,7 +114,7 @@ namespace auik
             hleft = 0x40,
             block = 0x80
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
     using ChildLayoutFlags = acul::flags<ChildLayoutFlagBits>;
 
@@ -173,7 +177,7 @@ namespace auik
             layout = 0x2,
             parent_layout = 0x4
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
     using StyleUpdateFlags = acul::flags<StyleUpdateFlagBits>;
 
@@ -226,22 +230,22 @@ namespace auik
 
             UserBind &on_hover(acul::unique_function<void(HoverEvent &)> fn)
             {
-                on_hover_fn = std::move(fn);
+                on_hover_fn = acul::move(fn);
                 if (_owner && on_hover_fn) _owner->add_event_flags(EventFlagBits::hover);
                 return *this;
             }
 
             UserBind &on_click(acul::unique_function<void(ClickEvent &)> fn)
             {
-                on_click_fn = std::move(fn);
+                on_click_fn = acul::move(fn);
                 if (_owner && on_click_fn) _owner->add_event_flags(EventFlagBits::click);
                 return *this;
             }
 
             UserBind &prepend_click(acul::unique_function<void(ClickEvent &)> fn)
             {
-                auto next = std::move(on_click_fn);
-                on_click_fn = [first = std::move(fn), next = std::move(next)](ClickEvent &event) mutable {
+                auto next = acul::move(on_click_fn);
+                on_click_fn = [first = acul::move(fn), next = acul::move(next)](ClickEvent &event) mutable {
                     if (first) first(event);
                     if (!event.is_prevented_default() && next) next(event);
                 };
@@ -251,49 +255,49 @@ namespace auik
 
             UserBind &on_drag(acul::unique_function<void(DragEvent &)> fn)
             {
-                on_drag_fn = std::move(fn);
+                on_drag_fn = acul::move(fn);
                 if (_owner && on_drag_fn) _owner->add_event_flags(EventFlagBits::drag);
                 return *this;
             }
 
             UserBind &on_drop(acul::unique_function<void(DropEvent &)> fn)
             {
-                on_drop_fn = std::move(fn);
+                on_drop_fn = acul::move(fn);
                 if (_owner && on_drop_fn) _owner->add_event_flags(EventFlagBits::drop);
                 return *this;
             }
 
             UserBind &on_scroll(acul::unique_function<void(ScrollEvent &)> fn)
             {
-                on_scroll_fn = std::move(fn);
+                on_scroll_fn = acul::move(fn);
                 if (_owner && on_scroll_fn) _owner->add_event_flags(EventFlagBits::scroll);
                 return *this;
             }
 
             UserBind &on_focus(acul::unique_function<void(FocusEvent &)> fn)
             {
-                on_focus_fn = std::move(fn);
+                on_focus_fn = acul::move(fn);
                 if (_owner && on_focus_fn) _owner->add_event_flags(EventFlagBits::focus);
                 return *this;
             }
 
             UserBind &on_key(acul::unique_function<void(KeyEvent &)> fn)
             {
-                on_key_fn = std::move(fn);
+                on_key_fn = acul::move(fn);
                 if (_owner && on_key_fn) _owner->add_event_flags(EventFlagBits::key_input);
                 return *this;
             }
 
             UserBind &on_char(acul::unique_function<void(CharEvent &)> fn)
             {
-                on_char_fn = std::move(fn);
+                on_char_fn = acul::move(fn);
                 if (_owner && on_char_fn) _owner->add_event_flags(EventFlagBits::char_input);
                 return *this;
             }
 
             UserBind &on_change(acul::unique_function<void(ChangeEvent &)> fn)
             {
-                on_change_fn = std::move(fn);
+                on_change_fn = acul::move(fn);
                 if (_owner && on_change_fn) _owner->add_event_flags(EventFlagBits::change);
                 return *this;
             }
@@ -301,7 +305,7 @@ namespace auik
             // Called after a DrawBlock has arranged its children. Do not mutate the child tree here.
             UserBind &on_layout(acul::unique_function<void()> fn)
             {
-                on_layout_fn = std::move(fn);
+                on_layout_fn = acul::move(fn);
                 return *this;
             }
 
@@ -358,13 +362,13 @@ namespace auik
         template <class T, class... Args>
         T *emplace_user_data(Args &&...args)
         {
-            return emplace_user_data_tagged<T>(AUIK_UD_CUSTOM_DATA, std::forward<Args>(args)...);
+            return emplace_user_data_tagged<T>(AUIK_UD_CUSTOM_DATA, acul::forward<Args>(args)...);
         }
 
         template <class T, class... Args>
         T *emplace_user_data_tagged(u32 tag, Args &&...args)
         {
-            auto *value = acul::alloc<T>(std::forward<Args>(args)...);
+            auto *value = acul::alloc<T>(acul::forward<Args>(args)...);
             auto *node = acul::alloc<WidgetUserData>();
             node->tag_id = tag;
             node->handle = value;
@@ -394,7 +398,7 @@ namespace auik
         template <class T, class... Args>
         T *emplace_user_data_head(u32 tag, Args &&...args)
         {
-            auto *value = acul::alloc<T>(std::forward<Args>(args)...);
+            auto *value = acul::alloc<T>(acul::forward<Args>(args)...);
             auto *node = acul::alloc<WidgetUserData>();
             node->tag_id = tag;
             node->handle = value;
@@ -1132,7 +1136,7 @@ namespace auik
         {
             if (!left_node || !right_node) return false;
             if (left_node->id != right_node->id || left_node->size != right_node->size) return false;
-            if (std::memcmp(Style::extra_data(left_node), Style::extra_data(right_node), left_node->size) != 0)
+            if (acul::memcmp(Style::extra_data(left_node), Style::extra_data(right_node), left_node->size) != 0)
                 return false;
             left_node = left_node->next;
             right_node = right_node->next;

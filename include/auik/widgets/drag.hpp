@@ -1,6 +1,6 @@
 #pragma once
 
-#include <limits>
+#include <acul/limits.hpp>
 #include "textbox.hpp"
 
 #define AUIK_TAG_DRAG_INT       0x000EB95Cu
@@ -138,8 +138,8 @@ namespace auik
     using DragFloatEx = detail::DragWithAffixes<DragFloat>;
     using DragDoubleEx = detail::DragWithAffixes<DragDouble>;
 
-    inline DragInt *make_drag_int(u32 id, int value, int min_value = std::numeric_limits<int>::lowest(),
-                                  int max_value = std::numeric_limits<int>::max(), f32 speed = 1.0f,
+    inline DragInt *make_drag_int(u32 id, int value, int min_value = acul::numeric_limits<int>::lowest(),
+                                  int max_value = acul::numeric_limits<int>::max(), f32 speed = 1.0f,
                                   amal::vec2 inline_size = AUIK_SIZE_INHERIT)
     {
         return acul::alloc<DragInt>(id, value, min_value, max_value, speed, inline_size,
@@ -147,8 +147,8 @@ namespace auik
                                         WidgetFlagBits::cache_snapshot);
     }
 
-    inline DragInt *make_drag_int(u32 id, ModelBinding *binding, int min_value = std::numeric_limits<int>::lowest(),
-                                  int max_value = std::numeric_limits<int>::max(), f32 speed = 1.0f,
+    inline DragInt *make_drag_int(u32 id, ModelBinding *binding, int min_value = acul::numeric_limits<int>::lowest(),
+                                  int max_value = acul::numeric_limits<int>::max(), f32 speed = 1.0f,
                                   amal::vec2 inline_size = AUIK_SIZE_INHERIT)
     {
         return acul::alloc<DragInt>(id, binding, min_value, max_value, speed, inline_size,
@@ -156,8 +156,8 @@ namespace auik
                                         WidgetFlagBits::cache_snapshot);
     }
 
-    inline DragFloat *make_drag_float(u32 id, f32 value, f32 min_value = std::numeric_limits<f32>::lowest(),
-                                      f32 max_value = std::numeric_limits<f32>::max(), f32 speed = 1.0f,
+    inline DragFloat *make_drag_float(u32 id, f32 value, f32 min_value = acul::numeric_limits<f32>::lowest(),
+                                      f32 max_value = acul::numeric_limits<f32>::max(), f32 speed = 1.0f,
                                       amal::vec2 inline_size = AUIK_SIZE_INHERIT)
     {
         return acul::alloc<DragFloat>(id, value, min_value, max_value, speed, inline_size,
@@ -165,8 +165,8 @@ namespace auik
                                           WidgetFlagBits::cache_snapshot);
     }
 
-    inline DragFloat *make_drag_float(u32 id, ModelBinding *binding, f32 min_value = std::numeric_limits<f32>::lowest(),
-                                      f32 max_value = std::numeric_limits<f32>::max(), f32 speed = 1.0f,
+    inline DragFloat *make_drag_float(u32 id, ModelBinding *binding, f32 min_value = acul::numeric_limits<f32>::lowest(),
+                                      f32 max_value = acul::numeric_limits<f32>::max(), f32 speed = 1.0f,
                                       amal::vec2 inline_size = AUIK_SIZE_INHERIT)
     {
         return acul::alloc<DragFloat>(id, binding, min_value, max_value, speed, inline_size,
@@ -174,8 +174,8 @@ namespace auik
                                           WidgetFlagBits::cache_snapshot);
     }
 
-    inline DragDouble *make_drag_double(u32 id, f64 value, f64 min_value = std::numeric_limits<f64>::lowest(),
-                                        f64 max_value = std::numeric_limits<f64>::max(), f32 speed = 1.0f,
+    inline DragDouble *make_drag_double(u32 id, f64 value, f64 min_value = acul::numeric_limits<f64>::lowest(),
+                                        f64 max_value = acul::numeric_limits<f64>::max(), f32 speed = 1.0f,
                                         amal::vec2 inline_size = AUIK_SIZE_INHERIT)
     {
         return acul::alloc<DragDouble>(id, value, min_value, max_value, speed, inline_size,
@@ -184,8 +184,8 @@ namespace auik
     }
 
     inline DragDouble *make_drag_double(u32 id, ModelBinding *binding,
-                                        f64 min_value = std::numeric_limits<f64>::lowest(),
-                                        f64 max_value = std::numeric_limits<f64>::max(), f32 speed = 1.0f,
+                                        f64 min_value = acul::numeric_limits<f64>::lowest(),
+                                        f64 max_value = acul::numeric_limits<f64>::max(), f32 speed = 1.0f,
                                         amal::vec2 inline_size = AUIK_SIZE_INHERIT)
     {
         return acul::alloc<DragDouble>(id, binding, min_value, max_value, speed, inline_size,
@@ -193,8 +193,8 @@ namespace auik
                                            WidgetFlagBits::cache_snapshot);
     }
 
-    inline DragIntEx *make_drag_int_ex(u32 id, int value, int min_value = std::numeric_limits<int>::lowest(),
-                                       int max_value = std::numeric_limits<int>::max(), f32 speed = 1.0f,
+    inline DragIntEx *make_drag_int_ex(u32 id, int value, int min_value = acul::numeric_limits<int>::lowest(),
+                                       int max_value = acul::numeric_limits<int>::max(), f32 speed = 1.0f,
                                        amal::vec2 inline_size = AUIK_SIZE_INHERIT)
     {
         return acul::alloc<DragIntEx>(id, value, min_value, max_value, speed, inline_size,
@@ -202,16 +202,16 @@ namespace auik
     }
 
     inline DragIntEx *make_drag_int_ex(u32 id, ModelBinding *binding,
-                                       int min_value = std::numeric_limits<int>::lowest(),
-                                       int max_value = std::numeric_limits<int>::max(), f32 speed = 1.0f,
+                                       int min_value = acul::numeric_limits<int>::lowest(),
+                                       int max_value = acul::numeric_limits<int>::max(), f32 speed = 1.0f,
                                        amal::vec2 inline_size = AUIK_SIZE_INHERIT)
     {
         return acul::alloc<DragIntEx>(id, binding, min_value, max_value, speed, inline_size,
                                       WidgetFlagBits::visible | WidgetFlagBits::attachable);
     }
 
-    inline DragFloatEx *make_drag_float_ex(u32 id, f32 value, f32 min_value = std::numeric_limits<f32>::lowest(),
-                                           f32 max_value = std::numeric_limits<f32>::max(), f32 speed = 1.0f,
+    inline DragFloatEx *make_drag_float_ex(u32 id, f32 value, f32 min_value = acul::numeric_limits<f32>::lowest(),
+                                           f32 max_value = acul::numeric_limits<f32>::max(), f32 speed = 1.0f,
                                            amal::vec2 inline_size = AUIK_SIZE_INHERIT)
     {
         return acul::alloc<DragFloatEx>(id, value, min_value, max_value, speed, inline_size,
@@ -219,16 +219,16 @@ namespace auik
     }
 
     inline DragFloatEx *make_drag_float_ex(u32 id, ModelBinding *binding,
-                                           f32 min_value = std::numeric_limits<f32>::lowest(),
-                                           f32 max_value = std::numeric_limits<f32>::max(), f32 speed = 1.0f,
+                                           f32 min_value = acul::numeric_limits<f32>::lowest(),
+                                           f32 max_value = acul::numeric_limits<f32>::max(), f32 speed = 1.0f,
                                            amal::vec2 inline_size = AUIK_SIZE_INHERIT)
     {
         return acul::alloc<DragFloatEx>(id, binding, min_value, max_value, speed, inline_size,
                                         WidgetFlagBits::visible | WidgetFlagBits::attachable);
     }
 
-    inline DragDoubleEx *make_drag_double_ex(u32 id, f64 value, f64 min_value = std::numeric_limits<f64>::lowest(),
-                                             f64 max_value = std::numeric_limits<f64>::max(), f32 speed = 1.0f,
+    inline DragDoubleEx *make_drag_double_ex(u32 id, f64 value, f64 min_value = acul::numeric_limits<f64>::lowest(),
+                                             f64 max_value = acul::numeric_limits<f64>::max(), f32 speed = 1.0f,
                                              amal::vec2 inline_size = AUIK_SIZE_INHERIT)
     {
         return acul::alloc<DragDoubleEx>(id, value, min_value, max_value, speed, inline_size,
@@ -236,8 +236,8 @@ namespace auik
     }
 
     inline DragDoubleEx *make_drag_double_ex(u32 id, ModelBinding *binding,
-                                             f64 min_value = std::numeric_limits<f64>::lowest(),
-                                             f64 max_value = std::numeric_limits<f64>::max(), f32 speed = 1.0f,
+                                             f64 min_value = acul::numeric_limits<f64>::lowest(),
+                                             f64 max_value = acul::numeric_limits<f64>::max(), f32 speed = 1.0f,
                                              amal::vec2 inline_size = AUIK_SIZE_INHERIT)
     {
         return acul::alloc<DragDoubleEx>(id, binding, min_value, max_value, speed, inline_size,

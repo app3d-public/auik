@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/utility.hpp>
 #include <acul/functional/unique_function.hpp>
 #include <acul/hash/hashmap.hpp>
 #include <acul/pair.hpp>
@@ -45,7 +46,7 @@ namespace auik
     acul::vector<ModalButton> make_modal_button_list(Args &&...args)
     {
         acul::vector<ModalButton> v;
-        (v.emplace_back(std::forward<Args>(args)), ...);
+        (v.emplace_back(acul::forward<Args>(args)), ...);
         return v;
     }
 
@@ -56,7 +57,7 @@ namespace auik
                                 WidgetFlags widget_flags);
 
         ModalQueue *queue() const { return _queue; }
-        void set_on_close(acul::unique_function<void()> fn) { _on_close = std::move(fn); }
+        void set_on_close(acul::unique_function<void()> fn) { _on_close = acul::move(fn); }
         AUIK_EXPORT void close();
         AUIK_EXPORT void update_layout(bool min_size_known) override;
 

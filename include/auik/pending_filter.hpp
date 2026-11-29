@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/type_traits.hpp>
 #include <acul/enum.hpp>
 #include <acul/scalars.hpp>
 
@@ -14,7 +15,7 @@ namespace auik
             resize = 0x2,
             mouse_move = 0x4
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
     using PendingMask = acul::flags<PendingMaskBits>;
 

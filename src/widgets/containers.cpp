@@ -1,3 +1,4 @@
+#include <acul/memory/shared_ptr.hpp>
 #include <auik/auik.hpp>
 #include <acul/assert.hpp>
 #include <auik/detail/depth.hpp>

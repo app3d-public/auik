@@ -1,5 +1,9 @@
 #pragma once
 
+#include <acul/cstddef.hpp>
+#include <acul/type_traits.hpp>
+#include <acul/cstring.hpp>
+#include <acul/utility.hpp>
 #include <acul/any.hpp>
 #include <acul/assert.hpp>
 #include <acul/enum.hpp>
@@ -11,9 +15,6 @@
 #include <amal/vector.hpp>
 #include <auik/symbol_export.h>
 #include <auik/widget_tags.hpp>
-#include <cstddef>
-#include <cstring>
-#include <type_traits>
 
 
 #define AUIK_SIZE_X_MIN_FIT         0x0
@@ -107,7 +108,7 @@ namespace auik
                 border_mask = 0x40000
             };
 
-            using flag_bitmask = std::true_type;
+            using flag_bitmask = acul::true_type;
         };
 
         using StylePropertyFlags = acul::flags<StylePropertiesBits>;
@@ -176,7 +177,7 @@ namespace auik
         Style() = default;
         explicit Style(size_t extra_storage_size) { create_extra_storage(extra_storage_size); }
         Style(const Style &other) { *this = other; }
-        Style(Style &&other) noexcept { *this = std::move(other); }
+        Style(Style &&other) noexcept { *this = acul::move(other); }
 
         Style &operator=(const Style &other)
         {
@@ -529,7 +530,7 @@ namespace auik
 
         static constexpr size_t align_extra_size(size_t value)
         {
-            constexpr size_t alignment = alignof(std::max_align_t);
+            constexpr size_t alignment = alignof(acul::max_align_t);
             return (value + alignment - 1u) & ~(alignment - 1u);
         }
 
@@ -566,8 +567,8 @@ namespace auik
             *node = StyleExtra{_extra, nullptr, id, static_cast<u32>(data_size)};
             tail->next = node;
             auto *dst = node_ptr + extra_header_size();
-            std::memset(dst, 0, align_extra_size(data_size));
-            if (data && data_size) std::memcpy(dst, data, data_size);
+            acul::memset(dst, 0, align_extra_size(data_size));
+            if (data && data_size) acul::memcpy(dst, data, data_size);
             return true;
         }
 
@@ -582,12 +583,12 @@ namespace auik
         template <typename T>
         bool set_extra(u32 id, const T &value)
         {
-            static_assert(std::is_trivially_copyable_v<T>);
+            static_assert(acul::is_trivially_copyable_v<T>);
             if (auto *node = mutable_extra(id))
             {
                 assert(node->size == sizeof(T) && "style extra type size mismatch");
                 if (node->size != sizeof(T)) return false;
-                std::memcpy(reinterpret_cast<u8 *>(node) + extra_header_size(), &value, sizeof(T));
+                acul::memcpy(reinterpret_cast<u8 *>(node) + extra_header_size(), &value, sizeof(T));
                 return true;
             }
             return write_extra(id, &value, sizeof(T));
@@ -633,7 +634,7 @@ namespace auik
         // Transfers ownership of extra data to the theme without cloning it.
         StyleID add_style(u32 key, Style &&style, StyleState state = StyleState::normal)
         {
-            return add_desc(key, std::move(style), state);
+            return add_desc(key, acul::move(style), state);
         }
 
         StyleID get(u32 key, StyleState state = StyleState::normal) const

@@ -1,3 +1,5 @@
+#include <acul/math.hpp>
+#include <acul/cstring.hpp>
 #include <auik/auik.hpp>
 #include <auik/pipelines.hpp>
 #include <auik/post_effects.hpp>
@@ -83,8 +85,8 @@ namespace auik
             auto *vertices = const_cast<VertexStreamVertex *>(batch.vertices);
             if (!vertices) return;
 
-            const f32 c = std::cos(rotate.angle);
-            const f32 s = std::sin(rotate.angle);
+            const f32 c = acul::math::cos(rotate.angle);
+            const f32 s = acul::math::sin(rotate.angle);
             for (u32 i = 0; i < batch.vertex_count; ++i)
             {
                 amal::vec2 local = vertices[i].position - rotate.center;
@@ -99,8 +101,8 @@ namespace auik
             auto *vertices = const_cast<TexturedVertexStreamVertex *>(batch.vertices);
             if (!vertices) return;
 
-            const f32 c = std::cos(rotate.angle);
-            const f32 s = std::sin(rotate.angle);
+            const f32 c = acul::math::cos(rotate.angle);
+            const f32 s = acul::math::sin(rotate.angle);
             for (u32 i = 0; i < batch.vertex_count; ++i)
             {
                 amal::vec2 local = vertices[i].position - rotate.center;
@@ -117,7 +119,7 @@ namespace auik
             if (copy.vertices && copy.vertex_count > 0u)
             {
                 scratch.resize(copy.vertex_count);
-                std::memcpy(scratch.data(), copy.vertices, sizeof(Vertex) * copy.vertex_count);
+                acul::memcpy(scratch.data(), copy.vertices, sizeof(Vertex) * copy.vertex_count);
                 copy.vertices = scratch.data();
             }
             mutate(copy);
@@ -396,7 +398,7 @@ namespace auik
                    const void *) {
                     acul::vector<QuadsInstanceData> copies;
                     copies.resize(count);
-                    std::memcpy(copies.data(), draw_data, sizeof(QuadsInstanceData) * count);
+                    acul::memcpy(copies.data(), draw_data, sizeof(QuadsInstanceData) * count);
                     const f32 alpha = static_cast<AlphaHandlerData *>(effect_data)->alpha;
                     for (auto &copy : copies) apply_alpha_to_quads(copy, alpha);
                     stream->push_data_batch_to_stream(stream, copies.data(), count, draw_ids);
@@ -405,7 +407,7 @@ namespace auik
                    const void *) {
                     acul::vector<QuadsInstanceData> copies;
                     copies.resize(count);
-                    std::memcpy(copies.data(), draw_data, sizeof(QuadsInstanceData) * count);
+                    acul::memcpy(copies.data(), draw_data, sizeof(QuadsInstanceData) * count);
                     const f32 alpha = static_cast<AlphaHandlerData *>(effect_data)->alpha;
                     for (auto &copy : copies) apply_alpha_to_quads(copy, alpha);
                     stream->update_data_batch_in_stream(stream, draw_ids, copies.data(), count);
@@ -433,7 +435,7 @@ namespace auik
                    const void *) {
                     acul::vector<TexturesInstanceData> copies;
                     copies.resize(count);
-                    std::memcpy(copies.data(), draw_data, sizeof(TexturesInstanceData) * count);
+                    acul::memcpy(copies.data(), draw_data, sizeof(TexturesInstanceData) * count);
                     const f32 alpha = static_cast<AlphaHandlerData *>(effect_data)->alpha;
                     for (auto &copy : copies) apply_alpha_to_textures(copy, alpha);
                     stream->push_data_batch_to_stream(stream, copies.data(), count, draw_ids);
@@ -442,7 +444,7 @@ namespace auik
                    const void *) {
                     acul::vector<TexturesInstanceData> copies;
                     copies.resize(count);
-                    std::memcpy(copies.data(), draw_data, sizeof(TexturesInstanceData) * count);
+                    acul::memcpy(copies.data(), draw_data, sizeof(TexturesInstanceData) * count);
                     const f32 alpha = static_cast<AlphaHandlerData *>(effect_data)->alpha;
                     for (auto &copy : copies) apply_alpha_to_textures(copy, alpha);
                     stream->update_data_batch_in_stream(stream, draw_ids, copies.data(), count);
@@ -629,7 +631,7 @@ namespace auik
                     }
                     acul::vector<QuadsInstanceData> copies;
                     copies.resize(count);
-                    std::memcpy(copies.data(), draw_data, sizeof(QuadsInstanceData) * count);
+                    acul::memcpy(copies.data(), draw_data, sizeof(QuadsInstanceData) * count);
                     for (auto &copy : copies) apply_scale_to_quads(copy, scale);
                     stream->push_data_batch_to_stream(stream, copies.data(), count, draw_ids);
                 },
@@ -645,7 +647,7 @@ namespace auik
                     }
                     acul::vector<QuadsInstanceData> copies;
                     copies.resize(count);
-                    std::memcpy(copies.data(), draw_data, sizeof(QuadsInstanceData) * count);
+                    acul::memcpy(copies.data(), draw_data, sizeof(QuadsInstanceData) * count);
                     for (auto &copy : copies) apply_scale_to_quads(copy, scale);
                     stream->update_data_batch_in_stream(stream, draw_ids, copies.data(), count);
                 });
@@ -693,7 +695,7 @@ namespace auik
                     }
                     acul::vector<TexturesInstanceData> copies;
                     copies.resize(count);
-                    std::memcpy(copies.data(), draw_data, sizeof(TexturesInstanceData) * count);
+                    acul::memcpy(copies.data(), draw_data, sizeof(TexturesInstanceData) * count);
                     for (auto &copy : copies) apply_scale_to_textures(copy, scale);
                     stream->push_data_batch_to_stream(stream, copies.data(), count, draw_ids);
                 },
@@ -709,7 +711,7 @@ namespace auik
                     }
                     acul::vector<TexturesInstanceData> copies;
                     copies.resize(count);
-                    std::memcpy(copies.data(), draw_data, sizeof(TexturesInstanceData) * count);
+                    acul::memcpy(copies.data(), draw_data, sizeof(TexturesInstanceData) * count);
                     for (auto &copy : copies) apply_scale_to_textures(copy, scale);
                     stream->update_data_batch_in_stream(stream, draw_ids, copies.data(), count);
                 });
@@ -761,7 +763,7 @@ namespace auik
                     }
                     acul::vector<QuadsInstanceData> copies;
                     copies.resize(count);
-                    std::memcpy(copies.data(), draw_data, sizeof(QuadsInstanceData) * count);
+                    acul::memcpy(copies.data(), draw_data, sizeof(QuadsInstanceData) * count);
                     for (auto &copy : copies) apply_alpha_to_quads(copy, alpha);
                     stream->push_data_batch_to_stream(stream, copies.data(), count, draw_ids);
                 },
@@ -778,7 +780,7 @@ namespace auik
                     }
                     acul::vector<QuadsInstanceData> copies;
                     copies.resize(count);
-                    std::memcpy(copies.data(), draw_data, sizeof(QuadsInstanceData) * count);
+                    acul::memcpy(copies.data(), draw_data, sizeof(QuadsInstanceData) * count);
                     for (auto &copy : copies) apply_alpha_to_quads(copy, alpha);
                     stream->update_data_batch_in_stream(stream, draw_ids, copies.data(), count);
                 });
@@ -830,7 +832,7 @@ namespace auik
                     }
                     acul::vector<TexturesInstanceData> copies;
                     copies.resize(count);
-                    std::memcpy(copies.data(), draw_data, sizeof(TexturesInstanceData) * count);
+                    acul::memcpy(copies.data(), draw_data, sizeof(TexturesInstanceData) * count);
                     for (auto &copy : copies) apply_alpha_to_textures(copy, alpha);
                     stream->push_data_batch_to_stream(stream, copies.data(), count, draw_ids);
                 },
@@ -847,7 +849,7 @@ namespace auik
                     }
                     acul::vector<TexturesInstanceData> copies;
                     copies.resize(count);
-                    std::memcpy(copies.data(), draw_data, sizeof(TexturesInstanceData) * count);
+                    acul::memcpy(copies.data(), draw_data, sizeof(TexturesInstanceData) * count);
                     for (auto &copy : copies) apply_alpha_to_textures(copy, alpha);
                     stream->update_data_batch_in_stream(stream, draw_ids, copies.data(), count);
                 });

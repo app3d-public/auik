@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/type_traits.hpp>
 #include <amal/rect.hpp>
 #include <auik/auik.hpp>
 #include <auik/pipelines.hpp>
@@ -42,7 +43,7 @@ namespace auik
             trim_trailing_spaces = 0x10
         };
 
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
 
     using TextLayoutFlags = acul::flags<TextLayoutFlagBits>;

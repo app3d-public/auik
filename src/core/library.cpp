@@ -1,4 +1,6 @@
-#include <algorithm>
+#include <acul/cstring.hpp>
+#include <acul/algorithm.hpp>
+#include <acul/utility.hpp>
 #include <acul/assert.hpp>
 #include <auik/auik.hpp>
 #include <auik/detail/context.hpp>
@@ -475,8 +477,8 @@ namespace auik
             task.id = ctx.next_delayed_task_id++;
             task.owner_id = owner_id;
             task.due_time = due_time;
-            task.fn = std::move(fn);
-            ctx.delayed_tasks.push_back(std::move(task));
+            task.fn = acul::move(fn);
+            ctx.delayed_tasks.push_back(acul::move(task));
             ctx.dirty_flags |= DirtyFlagBits::delayed_tasks;
             mark_host_refresh_request();
             return ctx.delayed_tasks.back().id;
@@ -498,7 +500,7 @@ namespace auik
         ctx.streams.stream_count = create_info.streams_count;
         const u32 default_streams_count = get_default_streams_count();
         ctx.streams.default_streams = acul::alloc_n<DrawStream *>(default_streams_count);
-        std::memset(ctx.streams.default_streams, 0, sizeof(DrawStream *) * default_streams_count);
+        acul::memset(ctx.streams.default_streams, 0, sizeof(DrawStream *) * default_streams_count);
         ctx.window_ctx = create_info.window_ctx;
         ctx.gpu_ctx = create_info.gpu_ctx;
         if (FT_Init_FreeType(&ctx.ft_library) != 0)
@@ -1024,7 +1026,7 @@ namespace auik
         assert(widget && "widget is null");
         if (!widget->is_transient()) return false;
         auto &transient_cache = detail::get_context().transient_cache;
-        auto it = std::find(transient_cache.begin(), transient_cache.end(), widget);
+        auto it = acul::find(transient_cache.begin(), transient_cache.end(), widget);
         if (it == transient_cache.end()) return false;
         transient_cache.erase(it);
 
@@ -1109,7 +1111,7 @@ namespace auik
         for (auto &task : ctx.delayed_tasks)
         {
             if (!task.fn || task.due_time > now) continue;
-            due_tasks.push_back(std::move(task.fn));
+            due_tasks.push_back(acul::move(task.fn));
             task.fn = nullptr;
         }
         compact_delayed_tasks(ctx);

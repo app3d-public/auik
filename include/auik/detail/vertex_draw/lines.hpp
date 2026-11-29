@@ -1,6 +1,5 @@
 #pragma once
 
-#include <algorithm>
 #include <amal/geometric.hpp>
 #include <auik/pipelines.hpp>
 
@@ -73,7 +72,7 @@ namespace auik::detail
         }
 
         const f32 outer = inner + border_width;
-        const f32 solid_border = outer - std::min(border_width, 1.f);
+        const f32 solid_border = outer - amal::min(border_width, 1.f);
         const u32 transparent = border_color & 0x00ffffffu;
         samples[0] = {-outer, transparent};
         samples[1] = {-solid_border, border_color};
@@ -111,7 +110,7 @@ namespace auik::detail
         if (count == 4)
         {
             const f32 outer = width * 0.5f + border_width;
-            const f32 solid = outer - std::min(border_width, 1.f);
+            const f32 solid = outer - amal::min(border_width, 1.f);
             const u32 transparent = color & 0x00ffffffu;
             samples[0] = {-outer, transparent};
             samples[1] = {-solid, color};

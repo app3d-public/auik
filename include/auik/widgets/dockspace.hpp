@@ -1,4 +1,6 @@
 #pragma once
+#include <acul/type_traits.hpp>
+#include <acul/utility.hpp>
 #include "../detail/depth.hpp"
 #include "detail/dock_tree.hpp"
 #include "tabbar.hpp"
@@ -45,7 +47,7 @@ namespace auik
             resize_helper = resize_helper_x | resize_helper_y,
             visible_resize_helper = visible_resize_helper_x | visible_resize_helper_y
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
     using DockspaceResizeFlags = acul::flags<DockspaceResizeFlagBits>;
 
@@ -58,7 +60,7 @@ namespace auik
             tabpanel = 0x2,
             collapse = 0x4
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
     using DockspaceFlags = acul::flags<DockspaceFlagBits>;
 
@@ -90,14 +92,14 @@ namespace auik
 
     public:
         // The window is attached to the root. The source leaf may already be gone.
-        void on_tab_undock(acul::unique_function<void(Window *)> callback) { _on_tab_undock = std::move(callback); }
+        void on_tab_undock(acul::unique_function<void(Window *)> callback) { _on_tab_undock = acul::move(callback); }
 
         using PFN_on_node_attach = acul::unique_function<void(DockNodeID, auik::Block &, Tabbar &)>;
         using PFN_on_tab_attach = acul::unique_function<void(DockNodeID, Window *)>;
-        void on_node_attach(PFN_on_node_attach callback) { _on_node_attach = std::move(callback); }
-        void on_tab_attach(PFN_on_tab_attach callback) { _on_tab_attach = std::move(callback); }
+        void on_node_attach(PFN_on_node_attach callback) { _on_node_attach = acul::move(callback); }
+        void on_tab_attach(PFN_on_tab_attach callback) { _on_tab_attach = acul::move(callback); }
         using PFN_on_tab_switched = acul::unique_function<void(DockNodeID, Window *, Window *)>;
-        void on_tab_switched(PFN_on_tab_switched callback) { _on_tab_switched = std::move(callback); }
+        void on_tab_switched(PFN_on_tab_switched callback) { _on_tab_switched = acul::move(callback); }
 
         AUIK_EXPORT explicit Dockspace(u32 id, WidgetFlags widget_flags);
         AUIK_EXPORT ~Dockspace() override;

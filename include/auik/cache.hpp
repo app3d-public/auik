@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/memory/shared_ptr.hpp>
 #include <acul/hash/hashmap.hpp>
 #include <acul/io/path.hpp>
 #include <auik/symbol_export.h>

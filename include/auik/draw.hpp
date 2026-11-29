@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/type_traits.hpp>
 #include <acul/enum.hpp>
 #include <assert.h>
 #include <acul/scalars.hpp>
@@ -68,7 +69,7 @@ namespace auik
             record = 0x10,
             invalidate = 0x20
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
     using DrawReasonFlags = acul::flags<DrawReasonBits>;
 

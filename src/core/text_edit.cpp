@@ -1,6 +1,7 @@
 // Text-editing interface adapted from stb_textedit.h via Dear ImGui's
 // imstb_textedit.h. The implementation has been reworked for AUIK.
 
+#include <acul/utility.hpp>
 #include <auik/detail/text_edit.hpp>
 #include <amal/common.hpp>
 
@@ -101,7 +102,7 @@ namespace auik::detail
     {
         start = clamp_pos(str, start);
         end = clamp_pos(str, end);
-        if (end < start) std::swap(start, end);
+        if (end < start) acul::swap(start, end);
 
         const int deleted = end - start;
         if (!replace_chars(str, start, deleted, text, text_len)) return false;

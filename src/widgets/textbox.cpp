@@ -1,3 +1,5 @@
+#include <acul/math.hpp>
+#include <acul/utility.hpp>
 #include <auik/auik.hpp>
 #include <acul/assert.hpp>
 #include <auik/pipelines.hpp>
@@ -654,7 +656,7 @@ namespace auik
         {
             detail::update_window_time(detail::get_context().window_ctx);
             const f64 elapsed = detail::get_context().window_ctx->time - _edit->caret_anim_reset_time;
-            blink_on = std::fmod(elapsed, AUIK_TEXTBOX_CARET_PERIOD) < AUIK_TEXTBOX_CARET_ON_TIME;
+            blink_on = acul::math::fmod(elapsed, AUIK_TEXTBOX_CARET_PERIOD) < AUIK_TEXTBOX_CARET_ON_TIME;
         }
 
         const auto &caret_style = get_theme()->get_style(_edit->caret_style.id);
@@ -1216,7 +1218,7 @@ namespace auik
         detail::update_window_time(detail::get_context().window_ctx);
         const f64 now = detail::get_context().window_ctx->time;
         const f64 elapsed = now - _edit->caret_anim_reset_time;
-        const f64 phase = std::fmod(elapsed, AUIK_TEXTBOX_CARET_PERIOD);
+        const f64 phase = acul::math::fmod(elapsed, AUIK_TEXTBOX_CARET_PERIOD);
         const f64 remaining = phase < AUIK_TEXTBOX_CARET_ON_TIME ? (AUIK_TEXTBOX_CARET_ON_TIME - phase)
                                                                  : (AUIK_TEXTBOX_CARET_PERIOD - phase);
         _edit->flags |= AUIK_TEXTBOX_CARET_BLINK_TASK_SCHEDULED_BIT;
@@ -1821,7 +1823,7 @@ namespace auik
             u32 text_wrap = static_cast<u32>(out.text_wrap);
             stream.read(out.value);
             auto placeholder = detail::read_localized_string(stream);
-            out.placeholder = std::move(placeholder.text);
+            out.placeholder = acul::move(placeholder.text);
             out.placeholder_translated = placeholder.translated;
             stream.read(out.text_flags).read(out.style_tag).read(text_wrap);
             out.text_wrap = static_cast<TextWrapMode>(text_wrap);

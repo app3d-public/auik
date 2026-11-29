@@ -1,8 +1,8 @@
 #pragma once
 
+#include <acul/scalars.hpp>
+#include <acul/utility.hpp>
 #include <acul/vector.hpp>
-#include <utility>
-#include <cstdint>
 #include <acul/assert.hpp>
 
 namespace auik::detail
@@ -13,7 +13,7 @@ namespace auik::detail
     class DockTree
     {
     public:
-        using NodeID = std::uint32_t;
+        using NodeID = u32;
         static constexpr NodeID invalid_node = 0xFFFFFFFFu;
 
         DockTree() { reset(); }
@@ -32,7 +32,7 @@ namespace auik::detail
             ACUL_ASSERT(parent < _nodes.size() && "parent dock node is invalid", invalid_node);
             const NodeID id = static_cast<NodeID>(_nodes.size());
             node.parent = parent;
-            _nodes.push_back(std::move(node));
+            _nodes.push_back(acul::move(node));
             auto &children = _nodes[parent].children;
             if (position >= children.size()) children.push_back(id);
             else children.insert(children.begin() + position, id);
@@ -59,7 +59,7 @@ namespace auik::detail
             _nodes.clear();
             Node root{};
             root.parent = invalid_node;
-            _nodes.push_back(std::move(root));
+            _nodes.push_back(acul::move(root));
         }
 
     private:

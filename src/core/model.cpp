@@ -1,6 +1,7 @@
+#include <acul/cstring.hpp>
+#include <acul/utility.hpp>
 #include <auik/model.hpp>
 #include <acul/assert.hpp>
-#include <cstring>
 
 namespace auik
 {
@@ -27,7 +28,7 @@ namespace auik
         void *dst = field ? field->data() : nullptr;
         const u32 byte_size = field ? field->size() : 0u;
         if (!dst || !src || byte_size == 0u) return false;
-        std::memcpy(dst, src, byte_size);
+        acul::memcpy(dst, src, byte_size);
         return true;
     }
 
@@ -62,7 +63,7 @@ namespace auik
     {
         if (!db || id == 0u || find_model(db, id)) return false;
         rebuild_model_record_indices(model);
-        db->models.emplace(id, ModelDB::ModelEntry{id, std::move(model), destroy});
+        db->models.emplace(id, ModelDB::ModelEntry{id, acul::move(model), destroy});
         db->synced = false;
         return true;
     }
@@ -571,7 +572,7 @@ namespace auik
         auto *model = find_model(db, model_id);
         if (!db || !model) return nullptr;
         const u32 index = model->record_count();
-        auto &stored = model->add_record(std::move(record));
+        auto &stored = model->add_record(acul::move(record));
         db->synced = false;
         sync_model_db(db);
         model->dispatch_records(ModelRecordsEvent{ModelRecordsOp::create, stored.id, index, index, 1u});
@@ -601,9 +602,9 @@ namespace auik
         if (!db || !model) return false;
         const u32 from_index = model->record_index(record_id);
         if (from_index == 0xFFFFFFFFu || from_index == to_index || to_index >= model->records.size()) return false;
-        ModelRecord record = std::move(model->records[from_index]);
+        ModelRecord record = acul::move(model->records[from_index]);
         model->records.erase(model->records.begin() + from_index);
-        model->records.insert(model->records.begin() + to_index, std::move(record));
+        model->records.insert(model->records.begin() + to_index, acul::move(record));
         rebuild_model_record_indices(*model);
         model->dispatch_records(ModelRecordsEvent{ModelRecordsOp::move, record_id, from_index, to_index, 1u});
         return true;

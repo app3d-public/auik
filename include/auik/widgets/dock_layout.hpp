@@ -1,5 +1,8 @@
 #pragma once
 
+#include <acul/iterator.hpp>
+#include <acul/type_traits.hpp>
+#include <acul/scalars.hpp>
 #include <amal/geometric.hpp>
 #include <iterator>
 #include <type_traits>
@@ -90,14 +93,14 @@ namespace auik
         template <bool Const>
         class BasicItemIterator
         {
-            using DockPtr = std::conditional_t<Const, const DockLayout *, DockLayout *>;
+            using DockPtr = acul::conditional_t<Const, const DockLayout *, DockLayout *>;
 
         public:
-            using iterator_category = std::forward_iterator_tag;
+            using iterator_category = acul::forward_iterator_tag;
             using value_type = Item;
-            using difference_type = std::ptrdiff_t;
-            using pointer = std::conditional_t<Const, const Item *, Item *>;
-            using reference = std::conditional_t<Const, const Item &, Item &>;
+            using difference_type = ptrdiff_t;
+            using pointer = acul::conditional_t<Const, const Item *, Item *>;
+            using reference = acul::conditional_t<Const, const Item &, Item &>;
 
             BasicItemIterator() = default;
             BasicItemIterator(DockPtr dock, size_t node_index, size_t item_index)
@@ -154,7 +157,7 @@ namespace auik
         template <bool Const>
         class BasicItemRange
         {
-            using DockPtr = std::conditional_t<Const, const DockLayout *, DockLayout *>;
+            using DockPtr = acul::conditional_t<Const, const DockLayout *, DockLayout *>;
             using Iterator = BasicItemIterator<Const>;
 
         public:

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/type_traits.hpp>
 #include <acul/string/string.hpp>
 #include "../model.hpp"
 #include "../theme.hpp"
@@ -33,7 +34,7 @@ namespace auik
             movable = 0x8,
             closable = 0x10
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
     using TabbarFlags = acul::flags<TabbarFlagBits>;
 

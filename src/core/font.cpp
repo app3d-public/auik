@@ -1,3 +1,4 @@
+#include <acul/utility.hpp>
 #include <auik/auik.hpp>
 #include <auik/detail/atlas.hpp>
 #include <auik/detail/context.hpp>
@@ -251,14 +252,14 @@ namespace auik
     Font::~Font() { clear(); }
 
     Font::Font(Font &&other) noexcept
-        : _info(std::move(other._info)),
+        : _info(acul::move(other._info)),
           _face(other._face),
           _hb_face(other._hb_face),
           _face_index(other._face_index),
           _load_flags(other._load_flags),
           _render_mode(other._render_mode),
           _active_size_px(other._active_size_px),
-          _sizes(std::move(other._sizes))
+          _sizes(acul::move(other._sizes))
     {
         other._face = nullptr;
         other._hb_face = nullptr;
@@ -271,14 +272,14 @@ namespace auik
         if (this == &other) return *this;
 
         clear();
-        _info = std::move(other._info);
+        _info = acul::move(other._info);
         _face = other._face;
         _hb_face = other._hb_face;
         _face_index = other._face_index;
         _load_flags = other._load_flags;
         _render_mode = other._render_mode;
         _active_size_px = other._active_size_px;
-        _sizes = std::move(other._sizes);
+        _sizes = acul::move(other._sizes);
 
         other._face = nullptr;
         other._hb_face = nullptr;
@@ -396,7 +397,7 @@ namespace auik
         FontSizeData data{};
         data.size_px = size_px;
         data.hb_font = hb_font;
-        _sizes.push_back(std::move(data));
+        _sizes.push_back(acul::move(data));
         return static_cast<u32>(_sizes.size() - 1u);
     }
 
@@ -493,7 +494,7 @@ namespace auik
                 return false;
             }
 
-            prepared.push_back(std::move(item));
+            prepared.push_back(acul::move(item));
         }
 
         if (prepared.empty()) return false;
@@ -609,7 +610,7 @@ namespace auik
                 }
                 return false;
             }
-            prepared.push_back(std::move(item));
+            prepared.push_back(acul::move(item));
         }
 
         if (prepared.empty()) return false;
@@ -706,7 +707,7 @@ namespace auik
                 release_images();
                 return false;
             }
-            prepared.push_back(std::move(item));
+            prepared.push_back(acul::move(item));
         }
 
         acul::vector<umbf::Image2D> images;

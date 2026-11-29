@@ -1,3 +1,4 @@
+#include <acul/utility.hpp>
 #include <auik/detail/depth.hpp>
 #include <auik/pipelines.hpp>
 #include <auik/widgets/detail/draw_cull.hpp>
@@ -338,7 +339,7 @@ namespace auik
             {
                 acul::string part;
                 stream.read(part);
-                parts.push_back(std::move(part));
+                parts.push_back(acul::move(part));
             }
             acul::vector<StringView> views;
             views.reserve(parts.size());

@@ -1,3 +1,4 @@
+#include <acul/utility.hpp>
 #include <auik/theme.hpp>
 #include <assert.h>
 
@@ -143,12 +144,12 @@ namespace auik
         auto it = _style_options.find(full_key);
         if (it != _style_options.end())
         {
-            *_style_options_pool[it->second] = std::move(style);
+            *_style_options_pool[it->second] = acul::move(style);
             clear_resolved_cache();
             return it->second;
         }
         const StyleID id = static_cast<StyleID>(_style_options_pool.size());
-        _style_options_pool.push_back(acul::alloc<Style>(std::move(style)));
+        _style_options_pool.push_back(acul::alloc<Style>(acul::move(style)));
         _style_options.emplace(full_key, id);
         clear_resolved_cache();
         return id;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/type_traits.hpp>
 #include "detail/popup_trigger.hpp"
 #include "detail/scrollbar.hpp"
 #include "scroll.hpp"
@@ -142,7 +143,7 @@ namespace auik
             clip_ignores_padding_y = 0x2
         };
 
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
 
     using DrawBlockFlags = acul::flags<DrawBlockFlagBits>;

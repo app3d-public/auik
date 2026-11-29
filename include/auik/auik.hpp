@@ -1,5 +1,9 @@
 #pragma once
 
+#include <acul/limits.hpp>
+#include <acul/type_traits.hpp>
+#include <acul/algorithm.hpp>
+#include <acul/utility.hpp>
 #include <acul/comparator.hpp>
 #include <acul/disposal_queue.hpp>
 #include <acul/functional/unique_function.hpp>
@@ -324,7 +328,7 @@ namespace auik
     inline void register_shortcut(const Shortcut &shortcut, F &&fn, u32 tag = 0u)
     {
         detail::register_shortcut_record(shortcut, AUIK_TAG_GLOBAL, tag,
-                                         acul::unique_function<void()>(std::forward<F>(fn)));
+                                         acul::unique_function<void()>(acul::forward<F>(fn)));
     }
 
     // Widget shortcuts participate in chain lookup and are removed through deregister_shortcuts(widget).
@@ -332,7 +336,7 @@ namespace auik
     inline void register_shortcut(Widget *widget, const Shortcut &shortcut, F &&fn, u32 tag = 0u)
     {
         detail::register_shortcut_record(shortcut, widget->id(), tag,
-                                         acul::unique_function<void()>(std::forward<F>(fn)));
+                                         acul::unique_function<void()>(acul::forward<F>(fn)));
         widget->add_event_flags(EventFlagBits::shortcut);
     }
 
@@ -364,7 +368,7 @@ namespace auik
     template <class Traits, class F>
     inline bool add_render_command(Widget *widget, F &&fn)
     {
-        if constexpr (std::is_same_v<typename Traits::category, detail::immediate_event_traits_tag>)
+        if constexpr (acul::is_same_v<typename Traits::category, detail::immediate_event_traits_tag>)
         {
             fn();
             return true;
@@ -373,7 +377,7 @@ namespace auik
         assert(widget && "widget is null");
         auto &ctx = detail::get_context();
         if (ctx.dirty_flags & DirtyFlagBits::destroying) return false;
-        detail::defer_widget_update(widget, acul::unique_function<void()>(std::forward<F>(fn)));
+        detail::defer_widget_update(widget, acul::unique_function<void()>(acul::forward<F>(fn)));
         mark_host_refresh_request();
         return true;
     }
@@ -383,7 +387,7 @@ namespace auik
     {
         auto &ctx = detail::get_context();
         if (ctx.dirty_flags & DirtyFlagBits::destroying) return false;
-        ctx.disposal_queue.emplace(std::forward<F>(fn), force);
+        ctx.disposal_queue.emplace(acul::forward<F>(fn), force);
         mark_host_refresh_request();
         return true;
     }
@@ -391,7 +395,7 @@ namespace auik
     template <class F>
     inline u64 schedule_delayed_host_task(u64 owner_id, f64 due_time, F &&fn)
     {
-        return detail::schedule_delayed_task_fn(owner_id, due_time, acul::unique_function<void()>(std::forward<F>(fn)));
+        return detail::schedule_delayed_task_fn(owner_id, due_time, acul::unique_function<void()>(acul::forward<F>(fn)));
     }
 
     AUIK_EXPORT u32 get_service_pipelines_count();
@@ -430,7 +434,7 @@ namespace auik
             svg_only = (1u << 23),
             no_svg = (1u << 24)
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
 
     using FontLoadFlags = acul::flags<FontLoadFlagBits>;
@@ -505,7 +509,7 @@ namespace auik
         if (it != fonts.cend())
         {
             auto &font_list = it->second;
-            auto found = std::find_if(font_list.begin(), font_list.end(),
+            auto found = acul::find_if(font_list.begin(), font_list.end(),
                                       [&fullname](const FontInfo &font) { return font.fullname == fullname; });
             if (found != font_list.end()) return const_cast<FontInfo *>(&(*found));
             return const_cast<FontInfo *>(&(*font_list.begin()));
@@ -524,7 +528,7 @@ namespace auik
         auto it = fonts[family];
         if (it == fonts.cend()) return nullptr;
         auto &font_list = it->second;
-        const auto found = std::find_if(font_list.begin(), font_list.end(), [weight, slant](const FontInfo &font) {
+        const auto found = acul::find_if(font_list.begin(), font_list.end(), [weight, slant](const FontInfo &font) {
             return font.weight == weight && font.slant == slant;
         });
         return found != font_list.end() ? const_cast<FontInfo *>(&(*found)) : nullptr;
@@ -580,7 +584,7 @@ namespace auik
             GlyphCache glyphs;
         };
 
-        static constexpr u32 invalid_size_id = std::numeric_limits<u32>::max();
+        static constexpr u32 invalid_size_id = acul::numeric_limits<u32>::max();
 
         bool ensure_size_px(u32 size_px);
         u32 find_size_id(u32 size_px) const;

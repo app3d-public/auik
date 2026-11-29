@@ -1,3 +1,4 @@
+#include <acul/math.hpp>
 #include <amal/trigonometric.hpp>
 #include <acul/assert.hpp>
 #include <auik/auik.hpp>
@@ -90,7 +91,7 @@ namespace auik
         static inline amal::vec4 hsv_to_rgba(f32 hue_deg, f32 saturation, f32 value_t, f32 alpha)
         {
             const f32 h =
-                hue_deg < 0.0f ? hue_deg + 360.0f : (hue_deg >= 360.0f ? std::fmod(hue_deg, 360.0f) : hue_deg);
+                hue_deg < 0.0f ? hue_deg + 360.0f : (hue_deg >= 360.0f ? acul::math::fmod(hue_deg, 360.0f) : hue_deg);
             const f32 s = amal::clamp(saturation, 0.0f, 1.0f);
             const f32 v = amal::clamp(value_t, 0.0f, 1.0f);
 
@@ -98,7 +99,7 @@ namespace auik
 
             const f32 c = v * s;
             const f32 hh = h / 60.0f;
-            const f32 x = c * (1.0f - amal::abs(std::fmod(hh, 2.0f) - 1.0f));
+            const f32 x = c * (1.0f - amal::abs(acul::math::fmod(hh, 2.0f) - 1.0f));
             f32 r1 = 0.0f;
             f32 g1 = 0.0f;
             f32 b1 = 0.0f;
@@ -151,7 +152,7 @@ namespace auik
             if (delta <= 1e-6f) return;
 
             f32 h = 0.0f;
-            if (max_c == r) h = 60.0f * std::fmod(((g - b) / delta), 6.0f);
+            if (max_c == r) h = 60.0f * acul::math::fmod(((g - b) / delta), 6.0f);
             else if (max_c == g) h = 60.0f * (((b - r) / delta) + 2.0f);
             else h = 60.0f * (((r - g) / delta) + 4.0f);
             if (h < 0.0f) h += 360.0f;
@@ -247,7 +248,7 @@ namespace auik
 
     void CircleColorPicker::set_hue_radius(f32 hue_deg, f32 radius_t)
     {
-        f32 hue = std::fmod(hue_deg, 360.0f);
+        f32 hue = acul::math::fmod(hue_deg, 360.0f);
         if (hue < 0.0f) hue += 360.0f;
         _hue_deg = hue;
         _radius_norm = amal::clamp(radius_t, 0.0f, 1.0f);
@@ -281,7 +282,7 @@ namespace auik
         f32 hue = _hue_deg;
         if (delta > 1e-6f)
         {
-            if (max_c == r) hue = 60.0f * std::fmod(((g - b) / delta), 6.0f);
+            if (max_c == r) hue = 60.0f * acul::math::fmod(((g - b) / delta), 6.0f);
             else if (max_c == g) hue = 60.0f * (((b - r) / delta) + 2.0f);
             else hue = 60.0f * (((r - g) / delta) + 4.0f);
             if (hue < 0.0f) hue += 360.0f;
@@ -810,7 +811,7 @@ namespace auik
 
     void GradientColorPicker::set_hsv(f32 hue_deg, f32 saturation, f32 value_t)
     {
-        f32 hue = std::fmod(hue_deg, 360.0f);
+        f32 hue = acul::math::fmod(hue_deg, 360.0f);
         if (hue < 0.0f) hue += 360.0f;
         _hue_deg = hue;
         _saturation = amal::clamp(saturation, 0.0f, 1.0f);
@@ -1198,7 +1199,7 @@ namespace auik
 
     void SquareColorPicker::set_hsv(f32 hue_deg, f32 saturation, f32 value_t)
     {
-        f32 hue = std::fmod(hue_deg, 360.0f);
+        f32 hue = acul::math::fmod(hue_deg, 360.0f);
         if (hue < 0.0f) hue += 360.0f;
         _hue_deg = hue;
         if (_gradient) _gradient->set_hsv(_hue_deg, saturation, value_t);

@@ -1,3 +1,4 @@
+#include <acul/utility.hpp>
 #include <auik/auik.hpp>
 #include <acul/assert.hpp>
 #include <auik/detail/depth.hpp>
@@ -85,7 +86,7 @@ namespace auik
     {
         _track_style.tag_id = AUIK_STYLE_TAG_PROGRESS_BAR;
         _active_style.tag_id = AUIK_STYLE_TAG_PROGRESS_BAR_ACTIVE;
-        if (_max_value < _min_value) std::swap(_min_value, _max_value);
+        if (_max_value < _min_value) acul::swap(_min_value, _max_value);
         _value = clamped_value(value);
         _display_value = _value;
         _change_from_value = _value;
@@ -301,7 +302,7 @@ namespace auik
     {
         _min_value = min_value;
         _max_value = max_value;
-        if (_max_value < _min_value) std::swap(_min_value, _max_value);
+        if (_max_value < _min_value) acul::swap(_min_value, _max_value);
         const f32 next = clamped_value(_value);
         _change_from_value = _value;
         _value = next;

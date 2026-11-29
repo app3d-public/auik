@@ -1,3 +1,5 @@
+#include <acul/math.hpp>
+#include <acul/utility.hpp>
 #include <acul/hash/utils.hpp>
 #include <acul/assert.hpp>
 #include <auik/auik.hpp>
@@ -815,7 +817,7 @@ namespace auik
     };
 
     EText::EText(u32 id, acul::string text, amal::vec2 inline_size, WidgetFlags flags, TextLayoutFlags layout_flags)
-        : Text(id, std::move(text), inline_size, flags, layout_flags),
+        : Text(id, acul::move(text), inline_size, flags, layout_flags),
           _edit((flags & WidgetFlagBits::hittable) ? acul::alloc<ETextEditData>() : nullptr)
     {
         set_rect_tag_id(AUIK_TAG_ETEXT);
@@ -1063,7 +1065,7 @@ namespace auik
         {
             detail::update_window_time(detail::get_context().window_ctx);
             const f64 elapsed = detail::get_context().window_ctx->time - _edit->caret_anim_reset_time;
-            blink_on = std::fmod(elapsed, AUIK_ETEXT_CARET_PERIOD) < AUIK_ETEXT_CARET_ON_TIME;
+            blink_on = acul::math::fmod(elapsed, AUIK_ETEXT_CARET_PERIOD) < AUIK_ETEXT_CARET_ON_TIME;
         }
 
         const auto &caret_style = get_theme()->get_style(_caret_style.id);
@@ -1102,7 +1104,7 @@ namespace auik
         detail::update_window_time(detail::get_context().window_ctx);
         const f64 now = detail::get_context().window_ctx->time;
         const f64 elapsed = now - _edit->caret_anim_reset_time;
-        const f64 phase = std::fmod(elapsed, AUIK_ETEXT_CARET_PERIOD);
+        const f64 phase = acul::math::fmod(elapsed, AUIK_ETEXT_CARET_PERIOD);
         const f64 remaining =
             phase < AUIK_ETEXT_CARET_ON_TIME ? (AUIK_ETEXT_CARET_ON_TIME - phase) : (AUIK_ETEXT_CARET_PERIOD - phase);
         _edit->flags |= AUIK_ETEXT_CARET_TASK_BIT;
@@ -1438,7 +1440,7 @@ namespace auik
         {
             TextPayload out{};
             const auto text = detail::read_localized_string(stream);
-            out.text = std::move(text.text);
+            out.text = acul::move(text.text);
             out.translated = text.translated;
             stream.read(out.text_flags)
                 .read(out.style_tag)

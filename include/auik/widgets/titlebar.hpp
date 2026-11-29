@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/type_traits.hpp>
 #include <acul/point.hpp>
 #include <auik/detail/fwd.hpp>
 #include <auik/detail/gpu_context.hpp>
@@ -40,7 +41,7 @@ namespace auik
             maximized = 0x00100,    // Maximized.
             extended_nc_area = 0x00200,
         };
-        using flag_bitmask = std::true_type;
+        using flag_bitmask = acul::true_type;
     };
 
     using TitlebarCreateFlags = acul::flags<TitlebarCreateFlagBits>;
