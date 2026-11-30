@@ -2,6 +2,7 @@
 #include <acul/utility.hpp>
 #include <auik/auik.hpp>
 #include <acul/assert.hpp>
+#include <auik/drag_drop.hpp>
 #include <auik/detail/context.hpp>
 #include <auik/detail/depth.hpp>
 #include <auik/detail/events.hpp>
@@ -800,7 +801,16 @@ namespace auik
             const bool begin_drag = !io.drag_id;
             if (begin_drag)
             {
-                io.drag_id = io.clicked_id;
+                auto it = ctx.id_map.find(io.clicked_id.widget_id);
+                if (it == ctx.id_map.end()) return;
+                Widget *owner = it->second;
+                while (!owner->has_event_handler(EventFlagBits::drag))
+                {
+                    if (!(owner->widget_flags & WidgetFlagBits::forward_drag_to_parent)) return;
+                    owner = owner->parent();
+                    if (!owner) return;
+                }
+                io.drag_id = owner->id() == io.clicked_id.widget_id ? io.clicked_id : owner->get_rect().id;
                 io.drag_key_flags = io.active_mouse_buttons;
             }
             dispatch_drag(ctx, io.drag_id.widget_id, drag_delta,
@@ -1097,9 +1107,11 @@ namespace auik
             }
 
             auto it = ctx.id_map.find(hover_id.widget_id);
-            if (drag_id && hover_id && it != ctx.id_map.end() && it->second->has_event_handler(EventFlagBits::drop) &&
-                it->second->accepts_drag_hover(drag_id, hover_id))
-                it->second->dispatch_drop(drag_id, hover_id);
+            if (drag_id && hover_id && it != ctx.id_map.end())
+            {
+                if (auto *target = resolve_drop_target(it->second, drag_id, hover_id))
+                    target->dispatch_drop(drag_id, hover_id);
+            }
 
             it = ctx.id_map.find(drag_id.widget_id);
             if (drag_id && it != ctx.id_map.end() && it->second->has_event_handler(EventFlagBits::drag))

@@ -1008,6 +1008,45 @@ void test_dock_tree()
         ctx.io.active_mouse_buttons = {};
         ctx.dirty_flags |= auik::DirtyFlagBits::destroying;
     }
+    {
+        ctx.dirty_flags &= ~auik::DirtyFlagBits::destroying;
+        auik::detail::WindowContext window{};
+        window.update_time = [](auik::detail::WindowContext *) {};
+        auto *previous_window = ctx.window_ctx;
+        ctx.window_ctx = &window;
+        CountedWidget source(8102), handle(8103), target(8104), label(8105);
+        handle.set_parent(&source);
+        label.set_parent(&target);
+        for (auto *widget : {&source, &handle, &target, &label}) ctx.id_map.emplace(widget->id(), widget);
+        int drops = 0;
+        source.bind().on_drag([](auik::DragEvent &) {});
+        target.bind().on_drop([&](auik::DropEvent &event) {
+            ++drops;
+            assert(event.drag_id.widget_id == source.id());
+            assert(event.drop_id.widget_id == label.id());
+        });
+        auto gesture = [&]() {
+            ctx.io.mouse_down = true;
+            ctx.io.clicked_id = handle.get_rect().id;
+            ctx.io.active_mouse_buttons = auik::MouseKey::left;
+            auik::detail::on_mouse_move({1.f, 0.f});
+            const auto owner = ctx.io.drag_id.widget_id;
+            ctx.hover_id = label.get_rect().id;
+            auik::detail::on_mouse_click_event(auik::MouseKey::left, auik::KeyPressState::release);
+            return owner;
+        };
+        assert(gesture() == 0 && drops == 0);
+        handle.set_widget_flag(auik::WidgetFlagBits::forward_drag_to_parent);
+        assert(gesture() == source.id() && drops == 0);
+        label.set_widget_flag(auik::WidgetFlagBits::forward_drop_to_parent);
+        assert(gesture() == source.id() && drops == 1);
+        label.bind().on_drop([&](auik::DropEvent &) { drops += 10; });
+        assert(gesture() == source.id() && drops == 11);
+        ctx.hover_id = {};
+        ctx.window_ctx = previous_window;
+        for (auto *widget : {&source, &handle, &target, &label}) ctx.id_map.erase(widget->id());
+        ctx.dirty_flags |= auik::DirtyFlagBits::destroying;
+    }
     for (int i = 0; i < 100; ++i)
     {
         auto *dock = auik::make_dock_layout(1);

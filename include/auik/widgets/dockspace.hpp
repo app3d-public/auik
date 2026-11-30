@@ -146,6 +146,7 @@ namespace auik
         AUIK_EXPORT void on_drop(ElementID drag_id, ElementID drop_id) override;
         AUIK_EXPORT void on_attach() override;
         AUIK_EXPORT void on_detach() override;
+        bool accepts_drop(ElementID source, ElementID hit) const override { return accepts_drag_hover(source, hit); }
         AUIK_EXPORT bool accepts_drag_hover(ElementID drag_id, ElementID hover_id) const override;
         u16 content_clip_id() const override { return clip_id(); }
         amal::vec4 get_content_clip_rect() const override { return get_clip_rect(clip_id()); }

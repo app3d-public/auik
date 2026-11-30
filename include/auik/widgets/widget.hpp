@@ -78,7 +78,9 @@ namespace auik
             read_only = 0x8,
             disabled = 0x10,
             cache_snapshot = 0x20,
-            cache_global = 0x40
+            cache_global = 0x40,
+            forward_drag_to_parent = 0x80,
+            forward_drop_to_parent = 0x100
         };
         using flag_bitmask = acul::true_type;
     };
@@ -701,6 +703,7 @@ namespace auik
         // Controls whether a mouse press on this hit target replaces ctx.focus_id.
         // Return false for technical targets that should preserve the current focus leaf.
         virtual bool accepts_focus_on_mouse_press(ElementID) const { return true; }
+        virtual bool accepts_drop(ElementID, ElementID) const { return true; }
         // Allows selected widgets to receive hover transitions while another element is being dragged.
         virtual bool accepts_drag_hover(ElementID drag_id, ElementID hover_id) const
         {
