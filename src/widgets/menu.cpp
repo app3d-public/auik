@@ -205,7 +205,7 @@ namespace auik
             const f32 selected_icon_w = selected_icon_slot_width(style);
             f32 w = selected_icon_w + _label->required_size().x;
             if (has_shortcut) w += spacing + _shortcut->required_size().x;
-            if (_has_next) w += spacing + next_icon_size(style).x;
+            if (_has_next) w += next_icon_spacing(spacing) + next_icon_size(style).x;
             const f32 h =
                 amal::max(selected_icon_size(style).y,
                           amal::max(_label->required_size().y, amal::max(_shortcut->required_size().y,
@@ -238,7 +238,8 @@ namespace auik
             const amal::vec2 next_size = _has_next ? icon_size : amal::vec2{0.0f, 0.0f};
             const bool has_shortcut = !_shortcut->text().empty();
             const amal::vec2 shortcut_required = has_shortcut ? _shortcut->required_size() : amal::vec2{0.0f, 0.0f};
-            const f32 right_w = next_size.x + (next_size.x > 0.0f ? spacing : 0.0f) + shortcut_required.x +
+            const f32 arrow_spacing = _has_next ? next_icon_spacing(spacing) : 0.0f;
+            const f32 right_w = next_size.x + arrow_spacing + shortcut_required.x +
                                 (shortcut_required.x > 0.0f ? spacing : 0.0f);
             rebuild_selected_icon_layout(style, content_pos, content_size);
             const amal::vec2 label_required = _label->required_size();
@@ -254,7 +255,7 @@ namespace auik
                 const f32 icon_x = right_x + amal::max(padding.z - spacing, 0.0f);
                 _next_icon_rect = {{icon_x, content_pos.y + amal::max((content_size.y - next_size.y) * 0.5f, 0.0f)},
                                    next_size};
-                right_x -= spacing;
+                right_x -= arrow_spacing;
             }
             if (has_shortcut)
             {
@@ -443,6 +444,14 @@ namespace auik
             _next_icon_texture = {};
             _next_icon_size = {0.0f, 0.0f};
             _next_icon_uv_rect = {{0.0f, 0.0f}, {1.0f, 1.0f}};
+        }
+
+        f32 next_icon_spacing(f32 row_spacing) const
+        {
+            auto *theme = get_theme();
+            const auto popup_style = theme->get_resolved_style(AUIK_STYLE_TAG_MENU_POPUP, parent()->id(), 0,
+                                                               StyleState::normal);
+            return amal::max(row_spacing, theme->get_style(popup_style).inline_spacing());
         }
 
         amal::vec2 next_icon_size(const Style &style) const
